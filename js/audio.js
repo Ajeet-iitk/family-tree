@@ -2,7 +2,7 @@
 window.FT = window.FT || {};
 FT.audio = (function () {
   const el = new Audio('music/cherry-blossoms.mp3');
-  el.loop = true; el.preload = 'auto';
+  el.loop = true; el.preload = 'none';
   let ctx = null, sfxGain = null, noiseBuf = null, ambGain = null, ambStarted = false;
   let lastPluck = 0;
   const SCALE = [440, 493.88, 523.25, 659.25, 698.46, 880, 987.77, 1046.5, 1318.5];
@@ -54,7 +54,7 @@ FT.audio = (function () {
       if (S().sfx) ensureCtx();
       ['pointerdown', 'keydown', 'touchstart'].forEach(e => window.removeEventListener(e, kick, true));
     };
-    if (S().music) api.play();
+    if (S().music) setTimeout(() => api.play(), 2500);
     ['pointerdown', 'keydown', 'touchstart'].forEach(e => window.addEventListener(e, kick, true));
   };
 

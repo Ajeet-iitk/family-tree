@@ -9,10 +9,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<canvas id="wallgl" aria-hidden="true"></canvas>
 <canvas id="stage" aria-label="Family tree"></canvas>
 
 <header class="nav" id="nav">
@@ -80,7 +81,7 @@
 
     <h3 data-i18n="sec_wall">Wall</h3>
     <div class="field"><label data-i18n="wallStyle">Wall style</label>
-      <div class="seg wrap" data-seg="wallStyle"><button data-v="plaster" data-i18n="ws_plaster">Plaster</button><button data-v="brick" data-i18n="ws_brick">Brick</button><button data-v="stone" data-i18n="ws_stone">Stone</button><button data-v="wood" data-i18n="ws_wood">Wood</button><button data-v="wallpaper" data-i18n="ws_paper">Wallpaper</button><button data-v="concrete" data-i18n="ws_concrete">Concrete</button></div></div>
+      <div class="seg wrap" data-seg="wallStyle"><button data-v="plaster" data-i18n="ws_plaster">Plaster</button><button data-v="brick" data-i18n="ws_brick">Brick</button><button data-v="stone" data-i18n="ws_stone">Stone</button><button data-v="wood" data-i18n="ws_wood">Wood</button><button data-v="worn" data-i18n="ws_paper">Worn plaster</button><button data-v="concrete" data-i18n="ws_concrete">Concrete</button></div></div>
     <div class="field"><label data-i18n="wallColor">Wall colour</label>
       <div class="swatches" data-seg="wallColor"><button class="sw-c" data-v="cream" data-i18n-aria="wc_cream" style="--c:#eee2ce"></button>
 <button class="sw-c" data-v="sand" data-i18n-aria="wc_sand" style="--c:#e2d0aa"></button>
@@ -89,6 +90,7 @@
 <button class="sw-c" data-v="sky" data-i18n-aria="wc_sky" style="--c:#d2e2f0"></button>
 <button class="sw-c" data-v="terracotta" data-i18n-aria="wc_terracotta" style="--c:#da987a"></button>
 <button class="sw-c" data-v="charcoal" data-i18n-aria="wc_charcoal" style="--c:#767882"></button></div></div>
+    <div class="field"><label><span data-i18n="sunlight">Window sunlight</span><output data-out="sunlight"></output></label><input type="range" data-set="sunlight" min="0" max="100"></div>
     <div class="field"><label><span data-i18n="texture">Texture intensity</span><output data-out="texture"></output></label><input type="range" data-set="texture" min="0" max="100"></div>
     <div class="field"><label><span data-i18n="texScale">Texture size</span><output data-out="texScale"></output></label><input type="range" data-set="texScale" min="50" max="250" step="5"></div>
     <div class="field"><label><span data-i18n="wear">Aging &amp; cracks</span><output data-out="wear"></output></label><input type="range" data-set="wear" min="0" max="100"></div>
@@ -192,6 +194,7 @@
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/wallgl.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/app.js"></script>

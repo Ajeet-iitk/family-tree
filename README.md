@@ -12,15 +12,12 @@ A living family tree painted on a textured plaster wall. The tree **grows** from
 |---|---|
 | <img src="docs/mobile.png" width="260" alt="Mobile"> | ![Explore](docs/explore.png) |
 
-## What's new
-- Realistic layered bark (edge, mid-tone, light-side highlight, grain lines, cherry-bark lenticels, branch collars) plus forking twigs and dense blossoms
-- Depth: two-layer tree shadow on the wall, pointer **parallax** (wall, tree, pots and petals move at different speeds)
-- Couples share one hanging bough (spouse medallions joined by a ribbon and a heart)
-- 🕯️ **Memorial portraits** for departed family: sepia photo, marigold garland, soft halo and an "In loving memory" card
-- 🏺 Terracotta/ceramic **pots with tulsi, marigold, roses and ferns** swaying in the wind in front of the wall
-- 🏮 **Wall lamps** that glow at night (warm / cool / rose, brightness, flicker)
-- 🧱 Wall styles: plaster, brick, stone, wood, wallpaper, concrete; 7 colours; texture intensity/size, aging & cracks, edge shading; wood / tile / stone floor
-- Tap any member → **Edit** (asks for the family password first)
+## Photoreal look
+- **Real surfaces:** the wall and floor are rendered live in WebGL from real CC0 photo textures (albedo + normal maps), so plaster, brick, stone, wood, worn plaster and concrete have true relief. The wall lamps rake light across it at night, and a window sunbeam with swaying leaf shadows falls on it by day.
+- **Tree:** bark is a real cherry-bark photo (aligned along every branch) with cylindrical shading and tapering; blossoms and leaves are shaded, veined, with soft depth-of-field blur on some.
+- **Family frames:** each member hangs from the branch in a brass or walnut oval portrait frame with glass glare, a brass nameplate, and cherries or leaves. Departed family get an ebony frame, a marigold garland and a black ribbon.
+- **Room:** brass wall lanterns (frosted glass, filament glow), skirting board, terracotta and glazed pots with tulsi, marigold, roses and fern.
+- **Fast:** about 0.5 MB on first load (about 1 s), textures load only for the style you pick, music loads after the page, wall and plants render at 30 fps.
 
 ## Features
 - 🌳 Procedural tree that grows branch by branch; new branches sprout live when you add them
@@ -67,3 +64,5 @@ python -m http.server 8000   # then open http://localhost:8000
 (Any static server works; the Web Crypto API needs `https` or `localhost`.)
 
 Music: *Cherry Blossoms* by Tomomi Kato (file supplied by the site owner).
+
+**Credits:** wall, floor, bark and clay textures by [Poly Haven](https://polyhaven.com) (CC0): plastered_wall, brick_wall_02, medieval_blocks_03, hinoki_planks, worn_plaster_wall, concrete_wall_007, brown_floor_tiles, cobblestone_floor_01, sakura_bark, red_plaster_weathered.

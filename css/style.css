@@ -178,3 +178,6 @@ summary { cursor: pointer; font-weight: 800; font-size: .9rem; }
 .chip.dead { border-color: rgba(190, 150, 70, .7); }
 .chip.dead::before { content: '🕯️ '; }
 #cardEdit { margin-top: 2px; }
+
+canvas#wallgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+canvas#stage { z-index: 1; }
