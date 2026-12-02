@@ -102,6 +102,6 @@ FT.data = (function () {
     await FT.gh.put('data/tree.json', txt, 'Update family tree');
     api.updated = JSON.parse(txt).updated; api.dirty = false; try { localStorage.removeItem(DRAFT); } catch (e) { }
   };
-  api.descendants = function (id) { const out = new Set([id]); let grew = true; while (grew) { grew = false; api.people.forEach(p => { if (p.parent && out.has(p.parent) && !out.has(p.id)) { out.add(p.id); grew = true; } }); } return out; };
+  api.descendants = function (id) { const out = new Set([id]); let grew = true; while (grew) { grew = false; api.people.forEach(p => { if (((p.parent && out.has(p.parent)) || (p.spouseOf && out.has(p.spouseOf))) && !out.has(p.id)) { out.add(p.id); grew = true; } }); } return out; };
   return api;
 })();

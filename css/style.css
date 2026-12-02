@@ -54,7 +54,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 @keyframes drop { from { opacity: 0; transform: translateY(-18px); } }
 .hint { position: fixed; z-index: 5; bottom: 52px; left: 50%; transform: translateX(-50%); margin: 0; padding: 7px 16px; max-width: 92vw; text-align: center; border-radius: 999px; background: var(--glass); backdrop-filter: blur(10px); font-size: .82rem; font-weight: 600; border: 1px solid var(--line); transition: opacity 1s; pointer-events: none; }
 .hint.fade { opacity: 0; }
-.zoom { position: fixed; z-index: 6; right: 14px; bottom: 56px; display: flex; flex-direction: column; gap: 8px; }
+.zoom { position: fixed; z-index: 6; right: 14px; top: 50%; margin-top: -60px; display: flex; flex-direction: column; gap: 8px; }
 .zoom .round { background: var(--glass); backdrop-filter: blur(10px); box-shadow: var(--shadow); }
 
 /* ---------- panels ---------- */
@@ -147,7 +147,7 @@ summary { cursor: pointer; font-weight: 800; font-size: .9rem; }
   .ink { top: 5px; bottom: 5px; }
   .treeTitle { top: 66px; font-size: 1.5rem; }
   .hint { display: none; }
-  .zoom { right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); flex-direction: row; }
+  .zoom { right: 10px; top: auto; margin-top: 0; bottom: calc(84px + env(safe-area-inset-bottom)); flex-direction: row; }
   .zoom .round { width: 34px; height: 34px; }
   .panel { top: auto; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); width: auto; max-height: 68vh; transform: translateY(115%); }
   .card { left: 8px; right: 8px; width: auto; bottom: calc(132px + env(safe-area-inset-bottom)); }
@@ -156,3 +156,25 @@ summary { cursor: pointer; font-weight: 800; font-size: .9rem; }
   .cards { grid-template-columns: 1fr 1fr; gap: 8px; } .xcard { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- v2: wall styles, swatches, memorial ---------- */
+.seg.wrap { flex-wrap: wrap; border-radius: 18px; }
+.seg.wrap button { flex: 1 0 30%; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--c); box-shadow: inset 0 -4px 6px rgba(0, 0, 0, .15); transition: transform .2s, box-shadow .2s; }
+.sw-c:hover { transform: scale(1.15); }
+.sw-c.on { outline: 3px solid var(--accent); outline-offset: 2px; transform: scale(1.1); }
+
+.card.memorial { border: 1px solid rgba(190, 150, 70, .65); box-shadow: var(--shadow), 0 0 0 4px rgba(20, 16, 12, .35), 0 0 34px rgba(255, 214, 120, .22);
+  background: linear-gradient(180deg, rgba(255, 246, 224, .78), var(--glass)); }
+:root[data-theme="night"] .card.memorial { background: linear-gradient(180deg, rgba(60, 48, 30, .7), var(--glass)); }
+.card.memorial .ph { filter: grayscale(.85) sepia(.25); border-color: #e9dfbf; box-shadow: 0 0 0 3px rgba(20, 16, 12, .85), 0 4px 14px rgba(0, 0, 0, .3); position: relative; }
+.card.memorial h2::after { content: ''; display: block; width: 64px; height: 2px; margin-top: 6px; background: linear-gradient(90deg, #d9a521, transparent); }
+.card.memorial .meta li { background: rgba(190, 150, 70, .2); }
+.ribbon { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; padding: 5px 12px; width: fit-content; border-radius: 999px; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5a4310; background: linear-gradient(90deg, #f3dc9a, #e8c25a); box-shadow: 0 2px 8px rgba(160, 120, 20, .3); }
+:root[data-theme="night"] .ribbon { color: #2b1f06; }
+.flame { display: inline-block; animation: flicker 1.6s infinite ease-in-out; transform-origin: 50% 90%; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-3deg); filter: brightness(1); } 30% { transform: scale(1.12, 1.2) rotate(3deg); filter: brightness(1.25); } 60% { transform: scale(.95, 1.05) rotate(-2deg); } }
+.chip.dead { border-color: rgba(190, 150, 70, .7); }
+.chip.dead::before { content: '🕯️ '; }
+#cardEdit { margin-top: 2px; }

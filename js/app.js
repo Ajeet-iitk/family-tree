@@ -4,7 +4,8 @@ window.FT = window.FT || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const SKEY = 'ft_settings_v1';
-  const DEFAULTS = { lang: 'en', theme: 'auto', season: 'spring', wind: 50, autoGust: true, petals: 70, fall: 50, blossoms: 55, growth: 1, texture: 60, labels: true, fireflies: true, music: true, musicVol: 50, sfx: true, sfxVol: 60, ambient: true, reduce: false };
+  const DEFAULTS = { lang: 'en', theme: 'auto', season: 'spring', wind: 50, autoGust: true, petals: 70, fall: 50, blossoms: 55, growth: 1, texture: 60, labels: true, fireflies: true, music: true, musicVol: 50, sfx: true, sfxVol: 60, ambient: true, reduce: false,
+    wallStyle: 'plaster', wallColor: 'cream', texScale: 100, wear: 35, vignette: 60, floorStyle: 'wood', lampMode: 'auto', lampGlow: 70, lampColor: 'warm', pots: true, bark: 60, parallax: 50, shadow: 60 };
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) { }
   FT.S = Object.assign({}, DEFAULTS, window.innerWidth < 720 ? { petals: 40, blossoms: 45 } : {}, saved);
   if (!saved.reduce && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FT.S.reduce = true;
@@ -52,7 +53,7 @@ window.FT = window.FT || {};
     FT.save();
     if (k === 'lang') { FT.applyLang(); buildExplore(); buildChips(); fillForm(); updateStatus(); updateMusicUI(); updateTitle(); if (sel) showCard(sel); }
     if (k === 'season' || k === 'blossoms') E.refreshDecor();
-    if (k === 'texture') E.refreshWall();
+    if (['texture', 'texScale', 'wallStyle', 'wallColor', 'wear', 'vignette', 'floorStyle', 'lampMode', 'lampGlow', 'lampColor'].includes(k)) E.refreshWall();
     if (k === 'music') { S.music ? A.play() : A.pause(); }
     if (k === 'musicVol' || k === 'sfxVol' || k === 'sfx') A.applyVolume();
     if (k === 'theme') document.documentElement.dataset.theme = effTheme();
@@ -67,7 +68,7 @@ window.FT = window.FT || {};
   $('#quickVol').addEventListener('input', e => { S.musicVol = +e.target.value; changed('musicVol'); });
   $('#btnReplay').addEventListener('click', () => { E.replay(); openPanel('tree'); A.chime(); });
   $('#btnView').addEventListener('click', () => { E.resetView(); A.tick(); });
-  $('#btnReset').addEventListener('click', () => { Object.assign(S, DEFAULTS); FT.save(); ['lang', 'season', 'blossoms', 'texture', 'theme', 'musicVol'].forEach(k => changed(k)); S.music ? A.play() : A.pause(); });
+  $('#btnReset').addEventListener('click', () => { Object.assign(S, DEFAULTS); FT.save(); ['lang', 'season', 'blossoms', 'texture', 'theme', 'musicVol', 'wallStyle'].forEach(k => changed(k)); S.music ? A.play() : A.pause(); });
 
   /* ---------- top controls ---------- */
   function toggleTheme() { FT.set('theme', effTheme() === 'night' ? 'day' : 'night'); A.tick(); }
@@ -112,7 +113,7 @@ window.FT = window.FT || {};
   function buildChips() {
     const box = $('#memberChips'); box.innerHTML = '';
     D.people.forEach(p => {
-      const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.name;
+      const b = document.createElement('button'); b.className = 'chip' + (p.deceased ? ' dead' : ''); b.textContent = p.name;
       b.addEventListener('click', () => { openPanel('tree'); setTimeout(() => { E.select(p.id); E.focus(p.id); A.pluck(3); }, 250); });
       box.appendChild(b);
     });
@@ -126,14 +127,19 @@ window.FT = window.FT || {};
   function showCard(p) {
     const c = $('#memberCard'); c.hidden = false; requestAnimationFrame(() => c.classList.add('show'));
     photoStyle($('#cardPhoto'), p); $('#cardName').textContent = p.name;
-    const par = D.people.find(x => x.id === p.parent);
+    const hostOf = p.spouseOf ? D.people.find(x => x.id === p.spouseOf) : p, par = hostOf && D.people.find(x => x.id === hostOf.parent);
     $('#cardSub').textContent = par ? FT.t('card_child_of', { name: par.name }) : '';
     $('#cardBio').textContent = p.bio || '';
-    const kids = D.people.filter(x => x.parent === p.id).length, meta = $('#cardMeta'); meta.innerHTML = '';
+    c.classList.toggle('memorial', !!p.deceased);
+    $('#cardMemorial').hidden = !p.deceased;
+    const kids = D.people.filter(x => x.parent === (hostOf || p).id).length, meta = $('#cardMeta'); meta.innerHTML = '';
     if (p.born) meta.insertAdjacentHTML('beforeend', `<li>🎂 ${esc(FT.t('card_born', { born: p.born }))}</li>`);
+    if (p.deceased && p.died) meta.insertAdjacentHTML('beforeend', `<li>🕊️ ${esc(FT.t('card_died', { d: p.died }))}</li>`);
+    const sp = p.spouseOf && D.people.find(x => x.id === p.spouseOf) || D.people.find(x => x.spouseOf === p.id);
+    if (sp) meta.insertAdjacentHTML('beforeend', `<li>💞 ${esc(FT.t('card_spouse', { name: sp.name }))}</li>`);
     if (p.partner) meta.insertAdjacentHTML('beforeend', `<li>💞 ${esc(FT.t('card_partner', { name: p.partner }))}</li>`);
     if (kids) meta.insertAdjacentHTML('beforeend', `<li>🌿 ${esc(FT.t('card_kids', { n: kids }))}</li>`);
-    $('#cardEdit').hidden = !A_unlocked();
+    $('#cardEdit').textContent = (A_unlocked() ? '✏️ ' : '🔒 ') + FT.t('edit_this');
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function hideCard() { const c = $('#memberCard'); c.classList.remove('show'); setTimeout(() => { if (!c.classList.contains('show')) c.hidden = true; }, 250); }
@@ -146,10 +152,11 @@ window.FT = window.FT || {};
   };
 
   /* ---------- editor ---------- */
-  function updateTitle() { const t = D.title || FT.t('title'); $('#treeTitle').textContent = t; $('#brandTitle').textContent = FT.t('title'); }
+  function updateTitle() { const t = (!D.title || D.title === 'Kushwaha Family Tree') ? FT.t('title') : D.title; $('#treeTitle').textContent = t; $('#brandTitle').textContent = FT.t('title'); }
   function updateStatus() {
     const un = A_unlocked();
     $('#lockedView').hidden = un; $('#openView').hidden = !un;
+    $('#lockMsg').textContent = sel ? FT.t('edit_prompt', { name: sel.name }) : FT.t('admin_locked');
     $('#lockIc').textContent = un ? '🔓' : '🔒';
     const g = $('#ghStatus'); g.textContent = FT.auth.hasToken() ? FT.t('gh_ok') : FT.t('gh_none'); g.classList.toggle('ok', FT.auth.hasToken());
     const d = $('#dirtyStatus'); d.textContent = D.dirty ? FT.t('unsaved') : FT.t('all_saved'); d.classList.toggle('warn', D.dirty);
@@ -160,39 +167,48 @@ window.FT = window.FT || {};
     s.innerHTML = `<option value="">${esc(FT.t('parent_none'))}</option>` + D.people.filter(p => !ex.has(p.id)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
     s.value = cur;
   }
+  function spouseOptions(selfId) {
+    const s = $('#fSpouse'), cur = s.value, hasSp = new Set(D.people.filter(p => p.spouseOf).map(p => p.spouseOf));
+    s.innerHTML = `<option value="">${esc(FT.t('spouse_none'))}</option>` + D.people.filter(p => !p.spouseOf && p.id !== selfId && (!hasSp.has(p.id) || (selfId && D.people.find(x => x.id === selfId && x.spouseOf === p.id)))).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    s.value = cur;
+  }
+  function toggleDied() { $('#diedRow').hidden = !$('#fDeceased').checked; }
+  $('#fDeceased').addEventListener('change', toggleDied);
   function setKind(v) { $$('#fKind button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
   const getKind = () => ($('#fKind .on') || {}).dataset ? $('#fKind .on').dataset.v : 'fruit';
   function fillForm() {
     if (!A_unlocked()) { updateStatus(); return; }
     $('#fTitle').value = D.title || '';
-    parentOptions(mode === 'edit' && sel ? sel.id : null);
+    parentOptions(mode === 'edit' && sel ? sel.id : null); spouseOptions(mode === 'edit' && sel ? sel.id : null);
     pendingPhoto = undefined; $('#fPhoto').value = '';
     if (mode === 'edit' && sel) {
       $('#fName').value = sel.name || ''; $('#fParent').value = sel.parent || ''; $('#fBorn').value = sel.born || ''; $('#fPartner').value = sel.partner || '';
       $('#fBio').value = sel.bio || ''; setKind(sel.kind || 'fruit'); photoStyle($('#fPhotoPrev'), sel);
+      $('#fSpouse').value = sel.spouseOf || ''; $('#fDeceased').checked = !!sel.deceased; $('#fDied').value = sel.died || ''; toggleDied();
+      $('#btnPartner').hidden = !!sel.spouseOf || D.people.some(x => x.spouseOf === sel.id);
       $('#selInfo').textContent = FT.t('selected') + ': ' + sel.name;
       $('#btnAdd').textContent = FT.t('add'); $('#btnUpdate').hidden = false; $('#btnTrim').hidden = false;
     } else {
       if (!$('#fName').value && !$('#fBio').value) { /* keep typed text on re-render */ }
-      photoStyle($('#fPhotoPrev'), null);
+      photoStyle($('#fPhotoPrev'), null); $('#fSpouse').value = ''; $('#fDeceased').checked = false; toggleDied(); $('#btnPartner').hidden = true;
       $('#selInfo').textContent = FT.t('none_selected');
       $('#btnAdd').textContent = FT.t('add'); $('#btnUpdate').hidden = true; $('#btnTrim').hidden = true;
     }
     updateStatus();
   }
-  function newMode(parentId) {
+  function newMode(parentId, spouseId) {
     mode = 'new';
     ['#fName', '#fBorn', '#fPartner', '#fBio'].forEach(s => $(s).value = ''); setKind(parentId ? 'leaf' : 'fruit');
     pendingPhoto = undefined; $('#fPhoto').value = ''; photoStyle($('#fPhotoPrev'), null);
-    parentOptions(null); $('#fParent').value = parentId || '';
-    $('#selInfo').textContent = parentId ? FT.t('selected') + ': ' + (D.people.find(p => p.id === parentId) || {}).name + ' →' : FT.t('none_selected');
+    parentOptions(null); spouseOptions(null); $('#fParent').value = parentId || ''; $('#fSpouse').value = spouseId || ''; $('#fDeceased').checked = false; $('#fDied').value = ''; toggleDied(); $('#btnPartner').hidden = true;
+    const hostId = parentId || spouseId; $('#selInfo').textContent = hostId ? (spouseId ? '💞 ' : '🌿 ') + (D.people.find(p => p.id === hostId) || {}).name + ' →' : FT.t('none_selected');
     $('#btnUpdate').hidden = true; $('#btnTrim').hidden = true; $('#fName').focus();
   }
   function afterChange(msg) {
     D.touch(); E.setPeople(D.people); updateStatus(); buildChips(); updateTitle();
     if (msg) toast(msg);
   }
-  function readForm() { return { name: $('#fName').value.trim(), parent: $('#fParent').value || null, born: $('#fBorn').value.trim(), partner: $('#fPartner').value.trim(), bio: $('#fBio').value.trim(), kind: getKind() }; }
+  function readForm() { return { name: $('#fName').value.trim(), parent: $('#fParent').value || null, born: $('#fBorn').value.trim(), partner: $('#fPartner').value.trim(), bio: $('#fBio').value.trim(), kind: getKind(), spouseOf: $('#fSpouse').value || undefined, deceased: $('#fDeceased').checked || undefined, died: $('#fDeceased').checked ? $('#fDied').value.trim() : undefined }; }
   $$('#fKind button').forEach(b => b.addEventListener('click', () => { setKind(b.dataset.v); A.tick(); }));
   $('#fTitle').addEventListener('change', e => { D.title = e.target.value.trim() || 'Our Family Tree'; afterChange(FT.t('updated')); });
   $('#fPhoto').addEventListener('change', e => {
@@ -208,12 +224,16 @@ window.FT = window.FT || {};
   $('#btnAdd').addEventListener('click', () => {
     if (mode === 'edit' && sel) { newMode(sel.id); A.tick(); return; }   // "grow further" from the selected branch
     const f = readForm(); if (!f.name) { toast(FT.t('need_name')); $('#fName').focus(); return; }
+    if (f.spouseOf) f.parent = null;
     const p = Object.assign({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36) }, f);
     if (pendingPhoto) p.photo = pendingPhoto;
     D.people.push(p); afterChange(FT.t('added')); A.chime(); E.select(p.id); E.burst(innerWidth / 2, innerHeight * 0.3, 18);
   });
+  $('#btnPartner').addEventListener('click', () => { if (sel) { newMode(null, sel.id); A.tick(); } });
   $('#btnUpdate').addEventListener('click', () => {
     if (!sel) return; const f = readForm(); if (!f.name) { toast(FT.t('need_name')); return; }
+    if (f.spouseOf) f.parent = null;
+    ['spouseOf', 'deceased', 'died'].forEach(k => { if (f[k] === undefined) delete sel[k]; });
     Object.assign(sel, f); if (pendingPhoto) sel.photo = pendingPhoto;
     afterChange(FT.t('updated')); A.pluck(3); showCard(sel);
   });

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sakura Family Tree</title>
-<meta name="description" content="A living family tree painted on a textured wall: it grows, sways in the wind and sheds cherry blossom petals.">
+<title>Kushwaha Family Tree</title>
+<meta name="description" content="The Kushwaha family tree: a living tree painted on a textured wall: it grows, sways in the wind and sheds cherry blossom petals.">
 <meta name="theme-color" content="#d9c7ad">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <canvas id="stage" aria-label="Family tree"></canvas>
 
 <header class="nav" id="nav">
-  <a class="brand" href="./" aria-label="Home"><img src="favicon.svg" alt="" width="30" height="30"><span id="brandTitle" data-i18n="title">Sakura Family Tree</span></a>
+  <a class="brand" href="./" aria-label="Home"><img src="favicon.svg" alt="" width="30" height="30"><span id="brandTitle" data-i18n="title">Kushwaha Family Tree</span></a>
   <div class="tools">
     <div class="player">
       <button class="round" id="musicBtn" data-i18n-aria="play" aria-label="Play music"><span id="musicIc">♪</span></button>
@@ -47,10 +47,11 @@
 <!-- Member card -->
 <aside class="card" id="memberCard" aria-live="polite" hidden>
   <button class="x" id="cardClose" data-i18n-aria="close" aria-label="Close">×</button>
+  <div class="ribbon" id="cardMemorial" hidden><span class="flame">🕯️</span><span data-i18n="memorial">In loving memory</span></div>
   <div class="who"><div class="ph" id="cardPhoto"></div><div><h2 id="cardName"></h2><p id="cardSub" class="muted"></p></div></div>
   <p id="cardBio" class="bio"></p>
   <ul id="cardMeta" class="meta"></ul>
-  <button class="btn ghost small" id="cardEdit" data-i18n="edit_this" hidden>Edit this</button>
+  <button class="btn ghost small" id="cardEdit">Edit this</button>
 </aside>
 
 <!-- Explore -->
@@ -77,6 +78,32 @@
     <div class="field"><label data-i18n="set_season">Season</label>
       <div class="seg" data-seg="season"><button data-v="spring" data-i18n="spring">Spring</button><button data-v="summer" data-i18n="summer">Summer</button><button data-v="autumn" data-i18n="autumn">Autumn</button></div></div>
 
+    <h3 data-i18n="sec_wall">Wall</h3>
+    <div class="field"><label data-i18n="wallStyle">Wall style</label>
+      <div class="seg wrap" data-seg="wallStyle"><button data-v="plaster" data-i18n="ws_plaster">Plaster</button><button data-v="brick" data-i18n="ws_brick">Brick</button><button data-v="stone" data-i18n="ws_stone">Stone</button><button data-v="wood" data-i18n="ws_wood">Wood</button><button data-v="wallpaper" data-i18n="ws_paper">Wallpaper</button><button data-v="concrete" data-i18n="ws_concrete">Concrete</button></div></div>
+    <div class="field"><label data-i18n="wallColor">Wall colour</label>
+      <div class="swatches" data-seg="wallColor"><button class="sw-c" data-v="cream" data-i18n-aria="wc_cream" style="--c:#eee2ce"></button>
+<button class="sw-c" data-v="sand" data-i18n-aria="wc_sand" style="--c:#e2d0aa"></button>
+<button class="sw-c" data-v="rose" data-i18n-aria="wc_rose" style="--c:#f0d6d6"></button>
+<button class="sw-c" data-v="sage" data-i18n-aria="wc_sage" style="--c:#d6e2ce"></button>
+<button class="sw-c" data-v="sky" data-i18n-aria="wc_sky" style="--c:#d2e2f0"></button>
+<button class="sw-c" data-v="terracotta" data-i18n-aria="wc_terracotta" style="--c:#da987a"></button>
+<button class="sw-c" data-v="charcoal" data-i18n-aria="wc_charcoal" style="--c:#767882"></button></div></div>
+    <div class="field"><label><span data-i18n="texture">Texture intensity</span><output data-out="texture"></output></label><input type="range" data-set="texture" min="0" max="100"></div>
+    <div class="field"><label><span data-i18n="texScale">Texture size</span><output data-out="texScale"></output></label><input type="range" data-set="texScale" min="50" max="250" step="5"></div>
+    <div class="field"><label><span data-i18n="wear">Aging &amp; cracks</span><output data-out="wear"></output></label><input type="range" data-set="wear" min="0" max="100"></div>
+    <div class="field"><label><span data-i18n="vignette">Edge shading</span><output data-out="vignette"></output></label><input type="range" data-set="vignette" min="0" max="100"></div>
+    <div class="field"><label data-i18n="floorStyle">Floor</label>
+      <div class="seg" data-seg="floorStyle"><button data-v="wood" data-i18n="fl_wood">Wood</button><button data-v="tile" data-i18n="fl_tile">Tiles</button><button data-v="stone" data-i18n="fl_stone">Stone</button></div></div>
+
+    <h3 data-i18n="sec_room">Lamps &amp; plants</h3>
+    <div class="field"><label data-i18n="lampMode">Wall lamps</label>
+      <div class="seg" data-seg="lampMode"><button data-v="auto" data-i18n="lm_auto">Night only</button><button data-v="on" data-i18n="lm_on">Always on</button><button data-v="off" data-i18n="lm_off">Off</button></div></div>
+    <div class="field"><label><span data-i18n="lampGlow">Lamp glow</span><output data-out="lampGlow"></output></label><input type="range" data-set="lampGlow" min="10" max="100"></div>
+    <div class="field"><label data-i18n="lampColor">Lamp light</label>
+      <div class="seg" data-seg="lampColor"><button data-v="warm" data-i18n="lc_warm">Warm</button><button data-v="cool" data-i18n="lc_cool">Cool</button><button data-v="rose" data-i18n="lc_rose">Rose</button></div></div>
+    <div class="field row"><label data-i18n="pots">Pots &amp; flowers</label><label class="sw"><input type="checkbox" data-set="pots"><i></i></label></div>
+
     <h3 data-i18n="sec_nature">Wind &amp; petals</h3>
     <div class="field"><label><span data-i18n="wind">Wind strength</span><output data-out="wind"></output></label><input type="range" data-set="wind" min="0" max="100"></div>
     <div class="field row"><label data-i18n="autoGust">Random gusts</label><label class="sw"><input type="checkbox" data-set="autoGust"><i></i></label></div>
@@ -84,6 +111,9 @@
     <div class="field"><label><span data-i18n="fall">Falling speed</span><output data-out="fall"></output></label><input type="range" data-set="fall" min="10" max="150"></div>
 
     <h3 data-i18n="sec_tree">Tree &amp; wall</h3>
+    <div class="field"><label><span data-i18n="bark">Bark detail</span><output data-out="bark"></output></label><input type="range" data-set="bark" min="0" max="100"></div>
+    <div class="field"><label><span data-i18n="shadow">Tree shadow (depth)</span><output data-out="shadow"></output></label><input type="range" data-set="shadow" min="0" max="100"></div>
+    <div class="field"><label><span data-i18n="parallax">Parallax depth</span><output data-out="parallax"></output></label><input type="range" data-set="parallax" min="0" max="100"></div>
     <div class="field"><label><span data-i18n="blossoms">Blossom density</span><output data-out="blossoms"></output></label><input type="range" data-set="blossoms" min="0" max="100"></div>
     <div class="field"><label><span data-i18n="growth">Growth speed</span><output data-out="growth"></output></label><input type="range" data-set="growth" min="0.25" max="3" step="0.05"></div>
     <div class="field"><label><span data-i18n="texture">Wall texture</span><output data-out="texture"></output></label><input type="range" data-set="texture" min="0" max="100"></div>
@@ -112,7 +142,7 @@
   <header><h2 data-i18n="admin_title">Family keeper</h2><button class="x" data-close data-i18n-aria="close" aria-label="Close">×</button></header>
   <div class="body">
     <form id="lockedView" autocomplete="off">
-      <p class="muted" data-i18n="admin_locked"></p>
+      <p class="muted" id="lockMsg"></p>
       <div class="field"><label for="pw" data-i18n="password">Password</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
       <p class="msg" id="pwMsg" role="alert"></p>
       <button class="btn" type="submit" id="btnUnlock" data-i18n="unlock">Unlock</button>
@@ -125,10 +155,13 @@
       <hr>
       <div class="field"><label for="fName" data-i18n="name">Full name</label><input id="fName" type="text" maxlength="60"></div>
       <div class="field"><label for="fParent" data-i18n="parent">Grows from</label><select id="fParent"></select></div>
+      <div class="field"><label for="fSpouse" data-i18n="spouse_of">Spouse of</label><select id="fSpouse"></select></div>
       <div class="two">
         <div class="field"><label for="fBorn" data-i18n="born">Born / year</label><input id="fBorn" type="text" maxlength="30"></div>
         <div class="field"><label for="fPartner" data-i18n="partner">Partner</label><input id="fPartner" type="text" maxlength="60"></div>
       </div>
+      <div class="field row"><label for="fDeceased" data-i18n="deceased">Passed away</label><label class="sw"><input type="checkbox" id="fDeceased"><i></i></label></div>
+      <div class="field" id="diedRow" hidden><label for="fDied" data-i18n="died">Year of passing</label><input id="fDied" type="text" maxlength="30"></div>
       <div class="field"><label for="fBio" data-i18n="bio">A few words</label><textarea id="fBio" rows="3" maxlength="400"></textarea></div>
       <div class="field"><label data-i18n="kind">Shape</label>
         <div class="seg" id="fKind"><button type="button" data-v="fruit" data-i18n="fruit" class="on">Fruit</button><button type="button" data-v="leaf" data-i18n="leaf">Leaf</button></div></div>
@@ -136,6 +169,7 @@
         <div class="photoRow"><div class="ph sm" id="fPhotoPrev"></div><input id="fPhoto" type="file" accept="image/*"></div></div>
       <div class="btns">
         <button class="btn" id="btnAdd" data-i18n="add">Add branch</button>
+        <button class="btn" id="btnPartner" data-i18n="add_partner" hidden>Add partner</button>
         <button class="btn" id="btnUpdate" data-i18n="update">Update</button>
         <button class="btn danger" id="btnTrim" data-i18n="trim">Trim branch</button>
         <button class="btn ghost" id="btnClear" data-i18n="clear">New / clear</button>

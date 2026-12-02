@@ -1,4 +1,4 @@
-# 🌸 Sakura Family Tree
+# 🌸 Kushwaha Family Tree
 
 A living family tree painted on a textured plaster wall. The tree **grows** from its roots, **sways in the wind**, and sheds **cherry-blossom petals**. Every branch carries a fruit or leaf: a family member with their photo.
 
@@ -11,6 +11,16 @@ A living family tree painted on a textured plaster wall. The tree **grows** from
 | Mobile | Explore |
 |---|---|
 | <img src="docs/mobile.png" width="260" alt="Mobile"> | ![Explore](docs/explore.png) |
+
+## What's new
+- Realistic layered bark (edge, mid-tone, light-side highlight, grain lines, cherry-bark lenticels, branch collars) plus forking twigs and dense blossoms
+- Depth: two-layer tree shadow on the wall, pointer **parallax** (wall, tree, pots and petals move at different speeds)
+- Couples share one hanging bough (spouse medallions joined by a ribbon and a heart)
+- 🕯️ **Memorial portraits** for departed family: sepia photo, marigold garland, soft halo and an "In loving memory" card
+- 🏺 Terracotta/ceramic **pots with tulsi, marigold, roses and ferns** swaying in the wind in front of the wall
+- 🏮 **Wall lamps** that glow at night (warm / cool / rose, brightness, flicker)
+- 🧱 Wall styles: plaster, brick, stone, wood, wallpaper, concrete; 7 colours; texture intensity/size, aging & cracks, edge shading; wood / tile / stone floor
+- Tap any member → **Edit** (asks for the family password first)
 
 ## Features
 - 🌳 Procedural tree that grows branch by branch; new branches sprout live when you add them
@@ -25,7 +35,7 @@ A living family tree painted on a textured plaster wall. The tree **grows** from
 - 📱 Mobile friendly (bottom tab bar, pinch-zoom, drag-pan)
 
 ## Family keepers (edit access)
-Open **Edit** and enter the family password. Keepers can add a branch (select a fruit, press *Add branch* to grow from it), update, move or **trim** branches, upload photos (resized in-browser), and **Save to GitHub**, which commits `data/tree.json` to this repo.
+Open **Edit** and enter the family password. Keepers can add a branch (select a member, press *Add branch* to grow from it, or *Add partner* to add a spouse; tick *Passed away* for a memorial portrait), update, move or **trim** branches, upload photos (resized in-browser), and **Save to GitHub**, which commits `data/tree.json` to this repo.
 
 ### How the password is protected
 The password is **never in the source**. `js/config.js` holds only a salted PBKDF2-SHA256 hash (600,000 rounds). Saving to GitHub needs a token, which is also never stored in plain text.
