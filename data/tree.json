@@ -1,0 +1,15 @@
+{
+ "title": "Our Family Tree",
+ "updated": "2026-12-02T00:00:00.000Z",
+ "people": [
+  { "id": "p1", "name": "Dada & Dadi", "parent": null, "born": "1945", "partner": "", "bio": "The roots of our family. Sample entry: unlock Edit to replace it with your own.", "kind": "fruit" },
+  { "id": "p2", "name": "Papa", "parent": "p1", "born": "1970", "partner": "Mummy", "bio": "Sample member. Tap Edit to change me.", "kind": "fruit" },
+  { "id": "p3", "name": "Chacha", "parent": "p1", "born": "1974", "partner": "Chachi", "bio": "Sample member.", "kind": "fruit" },
+  { "id": "p4", "name": "Bua", "parent": "p1", "born": "1977", "partner": "Fufa", "bio": "Sample member.", "kind": "fruit" },
+  { "id": "p5", "name": "Aarav", "parent": "p2", "born": "2000", "partner": "", "bio": "Sample member.", "kind": "leaf" },
+  { "id": "p6", "name": "Anaya", "parent": "p2", "born": "2004", "partner": "", "bio": "Sample member.", "kind": "leaf" },
+  { "id": "p7", "name": "Kabir", "parent": "p3", "born": "2002", "partner": "", "bio": "Sample member.", "kind": "leaf" },
+  { "id": "p8", "name": "Meera", "parent": "p4", "born": "2005", "partner": "", "bio": "Sample member.", "kind": "leaf" },
+  { "id": "p9", "name": "Riya", "parent": "p4", "born": "2008", "partner": "", "bio": "Sample member.", "kind": "leaf" }
+ ]
+}

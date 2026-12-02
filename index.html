@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sakura Family Tree</title>
+<meta name="description" content="A living family tree painted on a textured wall: it grows, sways in the wind and sheds cherry blossom petals.">
+<meta name="theme-color" content="#d9c7ad">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Family tree"></canvas>
+
+<header class="nav" id="nav">
+  <a class="brand" href="./" aria-label="Home"><img src="favicon.svg" alt="" width="30" height="30"><span id="brandTitle" data-i18n="title">Sakura Family Tree</span></a>
+  <div class="tools">
+    <div class="player">
+      <button class="round" id="musicBtn" data-i18n-aria="play" aria-label="Play music"><span id="musicIc">♪</span></button>
+      <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <input type="range" id="quickVol" min="0" max="100" aria-label="Music volume">
+    </div>
+    <button class="round" id="themeBtn" data-i18n-aria="theme_btn" aria-label="Switch day / night"><span id="themeIc">🌙</span></button>
+    <button class="round pill" id="langBtn" data-i18n-aria="lang_btn" aria-label="Change language"><span id="langIc">EN</span></button>
+  </div>
+</header>
+  <nav class="links" id="links" aria-label="Main">
+    <button class="active" data-panel="tree"><span class="ic">🌳</span><span data-i18n="nav_tree">Tree</span></button>
+    <button data-panel="explore"><span class="ic">🧭</span><span data-i18n="nav_explore">Explore</span></button>
+    <button data-panel="settings"><span class="ic">⚙️</span><span data-i18n="nav_settings">Settings</span></button>
+    <button data-panel="admin"><span class="ic" id="lockIc">🔒</span><span data-i18n="nav_admin">Edit</span></button>
+    <i class="ink" id="ink"></i>
+  </nav>
+
+<h1 class="treeTitle" id="treeTitle"></h1>
+<p class="hint" id="hint" data-i18n="hint"></p>
+
+<div class="zoom">
+  <button class="round" id="zin" data-i18n-aria="zoom_in" aria-label="Zoom in">+</button>
+  <button class="round" id="zout" data-i18n-aria="zoom_out" aria-label="Zoom out">−</button>
+  <button class="round" id="zfit" data-i18n-aria="fit" aria-label="Fit tree">⤢</button>
+</div>
+
+<!-- Member card -->
+<aside class="card" id="memberCard" aria-live="polite" hidden>
+  <button class="x" id="cardClose" data-i18n-aria="close" aria-label="Close">×</button>
+  <div class="who"><div class="ph" id="cardPhoto"></div><div><h2 id="cardName"></h2><p id="cardSub" class="muted"></p></div></div>
+  <p id="cardBio" class="bio"></p>
+  <ul id="cardMeta" class="meta"></ul>
+  <button class="btn ghost small" id="cardEdit" data-i18n="edit_this" hidden>Edit this</button>
+</aside>
+
+<!-- Explore -->
+<section class="modal" id="panel-explore" aria-hidden="true" inert>
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <button class="x" data-close data-i18n-aria="close" aria-label="Close">×</button>
+    <h2 data-i18n="explore_title">Explore the tree</h2>
+    <p class="muted" data-i18n="explore_sub"></p>
+    <div class="cards" id="exploreCards"></div>
+    <h3 data-i18n="ex_members">Meet the family</h3>
+    <div class="chips" id="memberChips"></div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section class="panel" id="panel-settings" aria-hidden="true" inert>
+  <header><h2 data-i18n="settings_title">Settings</h2><button class="x" data-close data-i18n-aria="close" aria-label="Close">×</button></header>
+  <div class="body">
+    <div class="field"><label data-i18n="set_lang">Language</label>
+      <div class="seg" data-seg="lang"><button data-v="en">English</button><button data-v="hi">हिंदी</button><button data-v="hg">Hinglish</button></div></div>
+    <div class="field"><label data-i18n="set_theme">Appearance</label>
+      <div class="seg" data-seg="theme"><button data-v="auto" data-i18n="theme_auto">Auto</button><button data-v="day" data-i18n="theme_day">Day</button><button data-v="night" data-i18n="theme_night">Night</button></div></div>
+    <div class="field"><label data-i18n="set_season">Season</label>
+      <div class="seg" data-seg="season"><button data-v="spring" data-i18n="spring">Spring</button><button data-v="summer" data-i18n="summer">Summer</button><button data-v="autumn" data-i18n="autumn">Autumn</button></div></div>
+
+    <h3 data-i18n="sec_nature">Wind &amp; petals</h3>
+    <div class="field"><label><span data-i18n="wind">Wind strength</span><output data-out="wind"></output></label><input type="range" data-set="wind" min="0" max="100"></div>
+    <div class="field row"><label data-i18n="autoGust">Random gusts</label><label class="sw"><input type="checkbox" data-set="autoGust"><i></i></label></div>
+    <div class="field"><label><span data-i18n="petals">Petal amount</span><output data-out="petals"></output></label><input type="range" data-set="petals" min="0" max="200"></div>
+    <div class="field"><label><span data-i18n="fall">Falling speed</span><output data-out="fall"></output></label><input type="range" data-set="fall" min="10" max="150"></div>
+
+    <h3 data-i18n="sec_tree">Tree &amp; wall</h3>
+    <div class="field"><label><span data-i18n="blossoms">Blossom density</span><output data-out="blossoms"></output></label><input type="range" data-set="blossoms" min="0" max="100"></div>
+    <div class="field"><label><span data-i18n="growth">Growth speed</span><output data-out="growth"></output></label><input type="range" data-set="growth" min="0.25" max="3" step="0.05"></div>
+    <div class="field"><label><span data-i18n="texture">Wall texture</span><output data-out="texture"></output></label><input type="range" data-set="texture" min="0" max="100"></div>
+    <div class="field row"><label data-i18n="labels">Show names</label><label class="sw"><input type="checkbox" data-set="labels"><i></i></label></div>
+    <div class="field row"><label data-i18n="fireflies">Fireflies at night</label><label class="sw"><input type="checkbox" data-set="fireflies"><i></i></label></div>
+
+    <h3 data-i18n="sec_sound">Sound</h3>
+    <div class="field row"><label data-i18n="music_on">Background music</label><label class="sw"><input type="checkbox" data-set="music"><i></i></label></div>
+    <div class="field"><label><span data-i18n="music_vol">Music volume</span><output data-out="musicVol"></output></label><input type="range" data-set="musicVol" min="0" max="100"></div>
+    <div class="field row"><label data-i18n="sfx_on">Sound effects</label><label class="sw"><input type="checkbox" data-set="sfx"><i></i></label></div>
+    <div class="field"><label><span data-i18n="sfx_vol">Effects volume</span><output data-out="sfxVol"></output></label><input type="range" data-set="sfxVol" min="0" max="100"></div>
+    <div class="field row"><label data-i18n="ambient">Wind sound</label><label class="sw"><input type="checkbox" data-set="ambient"><i></i></label></div>
+
+    <h3 data-i18n="sec_display">Display</h3>
+    <div class="field row"><label data-i18n="reduce">Reduce motion</label><label class="sw"><input type="checkbox" data-set="reduce"><i></i></label></div>
+    <div class="btns">
+      <button class="btn" id="btnReplay" data-i18n="replay">Replay growth</button>
+      <button class="btn ghost" id="btnView" data-i18n="resetview">Reset view</button>
+      <button class="btn ghost" id="btnReset" data-i18n="resetset">Reset settings</button>
+    </div>
+  </div>
+</section>
+
+<!-- Admin -->
+<section class="panel" id="panel-admin" aria-hidden="true" inert>
+  <header><h2 data-i18n="admin_title">Family keeper</h2><button class="x" data-close data-i18n-aria="close" aria-label="Close">×</button></header>
+  <div class="body">
+    <form id="lockedView" autocomplete="off">
+      <p class="muted" data-i18n="admin_locked"></p>
+      <div class="field"><label for="pw" data-i18n="password">Password</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
+      <p class="msg" id="pwMsg" role="alert"></p>
+      <button class="btn" type="submit" id="btnUnlock" data-i18n="unlock">Unlock</button>
+    </form>
+
+    <div id="openView" hidden>
+      <div class="status"><span id="ghStatus" class="pillTag"></span><span id="dirtyStatus" class="pillTag"></span></div>
+      <p class="muted" id="selInfo"></p>
+      <div class="field"><label for="fTitle" data-i18n="tree_title">Tree title</label><input id="fTitle" type="text" maxlength="60"></div>
+      <hr>
+      <div class="field"><label for="fName" data-i18n="name">Full name</label><input id="fName" type="text" maxlength="60"></div>
+      <div class="field"><label for="fParent" data-i18n="parent">Grows from</label><select id="fParent"></select></div>
+      <div class="two">
+        <div class="field"><label for="fBorn" data-i18n="born">Born / year</label><input id="fBorn" type="text" maxlength="30"></div>
+        <div class="field"><label for="fPartner" data-i18n="partner">Partner</label><input id="fPartner" type="text" maxlength="60"></div>
+      </div>
+      <div class="field"><label for="fBio" data-i18n="bio">A few words</label><textarea id="fBio" rows="3" maxlength="400"></textarea></div>
+      <div class="field"><label data-i18n="kind">Shape</label>
+        <div class="seg" id="fKind"><button type="button" data-v="fruit" data-i18n="fruit" class="on">Fruit</button><button type="button" data-v="leaf" data-i18n="leaf">Leaf</button></div></div>
+      <div class="field"><label for="fPhoto" data-i18n="photo">Photo</label>
+        <div class="photoRow"><div class="ph sm" id="fPhotoPrev"></div><input id="fPhoto" type="file" accept="image/*"></div></div>
+      <div class="btns">
+        <button class="btn" id="btnAdd" data-i18n="add">Add branch</button>
+        <button class="btn" id="btnUpdate" data-i18n="update">Update</button>
+        <button class="btn danger" id="btnTrim" data-i18n="trim">Trim branch</button>
+        <button class="btn ghost" id="btnClear" data-i18n="clear">New / clear</button>
+      </div>
+      <hr>
+      <button class="btn big" id="btnSave" data-i18n="save">Save to GitHub</button>
+      <p class="msg" id="saveMsg" role="status"></p>
+      <details id="ghBox"><summary data-i18n="gh_connect">Connect GitHub (one time)</summary>
+        <p class="muted small" data-i18n="gh_hint"></p>
+        <div class="field"><label for="fToken" data-i18n="gh_token">GitHub token</label><input id="fToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+        <button class="btn" id="btnConnect" data-i18n="gh_btn">Encrypt &amp; connect</button>
+      </details>
+      <button class="btn ghost" id="btnLock" data-i18n="lock">Lock</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
