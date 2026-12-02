@@ -119,8 +119,8 @@ void main(){
       api.ok = true; cv.style.display = 'block'; return true;
     } catch (e) { console.warn('WebGL wall unavailable, using 2D fallback', e); api.ok = false; cv.style.display = 'none'; return false; }
   };
-  api.resize = function (W, H, DPR) {
-    scale = Math.min(1, Math.max(0.6, 1100 / Math.max(W, 1)));
+  api.resize = function (W, H, DPR, cap) {
+    scale = Math.min(1, Math.max(0.45, (cap || 1100) / Math.max(W, 1)));
     cv.width = Math.round(W * Math.min(DPR, 1) * scale); cv.height = Math.round(H * Math.min(DPR, 1) * scale);
     if (gl) gl.viewport(0, 0, cv.width, cv.height);
   };

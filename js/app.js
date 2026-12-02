@@ -4,10 +4,10 @@ window.FT = window.FT || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const SKEY = 'ft_settings_v1';
-  const DEFAULTS = { lang: 'en', theme: 'auto', season: 'spring', wind: 50, autoGust: true, petals: 70, fall: 50, blossoms: 55, growth: 1, texture: 60, labels: true, fireflies: true, music: true, musicVol: 50, sfx: true, sfxVol: 60, ambient: true, reduce: false,
-    wallStyle: 'plaster', wallColor: 'cream', texScale: 100, wear: 35, vignette: 60, floorStyle: 'wood', lampMode: 'auto', lampGlow: 70, lampColor: 'warm', pots: true, bark: 80, parallax: 50, shadow: 60, sunlight: 70 };
+  const DEFAULTS = { lang: 'en', theme: 'auto', season: 'spring', wind: 50, autoGust: true, petals: 45, fall: 50, blossoms: 55, growth: 1, texture: 60, labels: true, fireflies: true, music: true, musicVol: 50, sfx: true, sfxVol: 60, ambient: true, reduce: false,
+    wallStyle: 'plaster', wallColor: 'cream', texScale: 100, wear: 35, vignette: 60, floorStyle: 'wood', lampMode: 'auto', lampGlow: 70, lampColor: 'warm', pots: true, bark: 80, parallax: 50, shadow: 60, sunlight: 70, perf: 'auto' };
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) { }
-  FT.S = Object.assign({}, DEFAULTS, window.innerWidth < 720 ? { petals: 40, blossoms: 45 } : {}, saved);
+  FT.S = Object.assign({}, DEFAULTS, window.innerWidth < 720 ? { petals: 25, blossoms: 40 } : {}, saved);
   if (!saved.reduce && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FT.S.reduce = true;
   FT.save = () => { try { localStorage.setItem(SKEY, JSON.stringify(FT.S)); } catch (e) { } };
 
@@ -52,6 +52,7 @@ window.FT = window.FT || {};
   function changed(k) {
     FT.save();
     if (k === 'lang') { FT.applyLang(); buildExplore(); buildChips(); fillForm(); updateStatus(); updateMusicUI(); updateTitle(); if (sel) showCard(sel); }
+    if (k === 'perf') E.setPerf();
     if (k === 'season' || k === 'blossoms') E.refreshDecor();
     if (['texture', 'texScale', 'sunlight', 'wallStyle', 'wallColor', 'wear', 'vignette', 'floorStyle', 'lampMode', 'lampGlow', 'lampColor'].includes(k)) E.refreshWall();
     if (k === 'music') { S.music ? A.play() : A.pause(); }
@@ -275,6 +276,7 @@ window.FT = window.FT || {};
     await D.load(); updateTitle();
     E.start(); E.setPeople(D.people);
     A.init(); updateMusicUI(); moveInk();
+    E.onQuality = lv => { toast(FT.t('perf_down')); };
     document.fonts && document.fonts.ready.then(moveInk);
     if (await FT.auth.restore()) { mode = 'new'; }
     updateStatus(); fillForm(); buildChips();

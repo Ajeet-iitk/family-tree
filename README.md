@@ -17,7 +17,7 @@ A living family tree painted on a textured plaster wall. The tree **grows** from
 - **Tree:** bark is a real cherry-bark photo (aligned along every branch) with cylindrical shading and tapering; blossoms and leaves are shaded, veined, with soft depth-of-field blur on some.
 - **Family frames:** each member hangs from the branch in a brass or walnut oval portrait frame with glass glare, a brass nameplate, and cherries or leaves. Departed family get an ebony frame, a marigold garland and a black ribbon.
 - **Room:** brass wall lanterns (frosted glass, filament glow), skirting board, terracotta and glazed pots with tulsi, marigold, roses and fern.
-- **Fast:** about 0.5 MB on first load (about 1 s), textures load only for the style you pick, music loads after the page, wall and plants render at 30 fps.
+- **Fast:** about 0.5 MB on first load, textures load only for the style you pick, music loads after the page. Portrait frames, nameplates, pots and plants are baked into cached sprites (wind is a cheap shear), and an **auto-quality governor** steps graphics down on slow devices. Settings → Display → Performance: Auto / Best looks / Fast.
 
 ## Features
 - 🌳 Procedural tree that grows branch by branch; new branches sprout live when you add them

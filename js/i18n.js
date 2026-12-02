@@ -2,6 +2,7 @@
 window.FT = window.FT || {};
 FT.i18n = {
   en: {
+    perf: "Performance", pf_auto: "Auto", pf_high: "Best looks", pf_low: "Fast", perf_down: "Switched to lighter graphics to keep things smooth.",
     sunlight: "Window sunlight",
     memorial: "In loving memory", sec_wall: "Wall", wallStyle: "Wall style", ws_plaster: "Plaster", ws_brick: "Brick", ws_stone: "Stone", ws_wood: "Wood", ws_paper: "Worn plaster", ws_concrete: "Concrete", wallColor: "Wall colour", texScale: "Texture size", wear: "Aging & cracks", vignette: "Edge shading", floorStyle: "Floor", fl_wood: "Wood", fl_tile: "Tiles", fl_stone: "Stone", sec_room: "Lamps & plants", lampMode: "Wall lamps", lm_auto: "Night only", lm_on: "Always on", lm_off: "Off", lampGlow: "Lamp glow", lampColor: "Lamp light", lc_warm: "Warm", lc_cool: "Cool", lc_rose: "Rose", pots: "Pots & flowers", bark: "Bark detail", shadow: "Tree shadow (depth)", parallax: "Parallax depth", deceased: "Passed away", died: "Year of passing", spouse_of: "Spouse of", spouse_none: "— not a spouse —", add_partner: "Add partner", edit_prompt: "Enter the family password to edit {name}.", card_spouse: "Spouse: {name}", card_died: "Passed away: {d}", wc_cream: "Cream", wc_sand: "Sand", wc_rose: "Rose", wc_sage: "Sage", wc_sky: "Sky", wc_terracotta: "Terracotta", wc_charcoal: "Charcoal", texture: "Texture intensity",
     title: "Kushwaha Family Tree", nav_tree: "Tree", nav_explore: "Explore", nav_settings: "Settings", nav_admin: "Edit",
@@ -42,6 +43,7 @@ FT.i18n = {
     zoom_in: "Zoom in", zoom_out: "Zoom out", fit: "Fit tree"
   },
   hi: {
+    perf: "प्रदर्शन", pf_auto: "ऑटो", pf_high: "सर्वश्रेष्ठ रूप", pf_low: "तेज़", perf_down: "सहज चलाने के लिए हल्के ग्राफ़िक्स चुने गए।",
     sunlight: "खिड़की की धूप",
     memorial: "सादर श्रद्धांजलि", sec_wall: "दीवार", wallStyle: "दीवार की शैली", ws_plaster: "प्लास्टर", ws_brick: "ईंट", ws_stone: "पत्थर", ws_wood: "लकड़ी", ws_paper: "पुराना प्लास्टर", ws_concrete: "कंक्रीट", wallColor: "दीवार का रंग", texScale: "बनावट का आकार", wear: "पुरानापन और दरारें", vignette: "किनारों की छाया", floorStyle: "फ़र्श", fl_wood: "लकड़ी", fl_tile: "टाइल", fl_stone: "पत्थर", sec_room: "लैंप और पौधे", lampMode: "दीवार के लैंप", lm_auto: "सिर्फ़ रात", lm_on: "हमेशा चालू", lm_off: "बंद", lampGlow: "लैंप की चमक", lampColor: "लैंप की रोशनी", lc_warm: "गर्म", lc_cool: "ठंडी", lc_rose: "गुलाबी", pots: "गमले और फूल", bark: "छाल का विवरण", shadow: "पेड़ की छाया (गहराई)", parallax: "गहराई का प्रभाव", deceased: "स्वर्गवासी", died: "निधन का वर्ष", spouse_of: "जीवनसाथी किसके", spouse_none: "— जीवनसाथी नहीं —", add_partner: "जीवनसाथी जोड़ें", edit_prompt: "{name} को बदलने के लिए पारिवारिक पासवर्ड डालें।", card_spouse: "जीवनसाथी: {name}", card_died: "निधन: {d}", wc_cream: "क्रीम", wc_sand: "रेतीला", wc_rose: "गुलाबी", wc_sage: "हरा-धूसर", wc_sky: "आसमानी", wc_terracotta: "टेराकोटा", wc_charcoal: "कोयला", texture: "बनावट की तीव्रता",
     title: "कुशवाहा परिवार वृक्ष", nav_tree: "वृक्ष", nav_explore: "खोजें", nav_settings: "सेटिंग्स", nav_admin: "संपादन",
@@ -82,6 +84,7 @@ FT.i18n = {
     zoom_in: "ज़ूम इन", zoom_out: "ज़ूम आउट", fit: "पूरा वृक्ष"
   },
   hg: {
+    perf: "Performance", pf_auto: "Auto", pf_high: "Best looks", pf_low: "Fast", perf_down: "Smooth chalane ke liye halke graphics laga diye.",
     sunlight: "Window ki dhoop",
     memorial: "Hamesha yaad mein", sec_wall: "Wall", wallStyle: "Wall style", ws_plaster: "Plaster", ws_brick: "Brick", ws_stone: "Stone", ws_wood: "Wood", ws_paper: "Worn plaster", ws_concrete: "Concrete", wallColor: "Wall ka colour", texScale: "Texture size", wear: "Purana look & cracks", vignette: "Edge shading", floorStyle: "Floor", fl_wood: "Wood", fl_tile: "Tiles", fl_stone: "Stone", sec_room: "Lamps & plants", lampMode: "Wall lamps", lm_auto: "Sirf raat", lm_on: "Hamesha on", lm_off: "Off", lampGlow: "Lamp ki glow", lampColor: "Lamp ki light", lc_warm: "Warm", lc_cool: "Cool", lc_rose: "Rose", pots: "Pots & flowers", bark: "Chhaal ki detail", shadow: "Tree shadow (depth)", parallax: "Parallax depth", deceased: "Swargwasi", died: "Nidhan ka saal", spouse_of: "Spouse kiska", spouse_none: "— spouse nahi —", add_partner: "Partner add karo", edit_prompt: "{name} ko edit karne ke liye family password daalo.", card_spouse: "Spouse: {name}", card_died: "Nidhan: {d}", wc_cream: "Cream", wc_sand: "Sand", wc_rose: "Rose", wc_sage: "Sage", wc_sky: "Sky", wc_terracotta: "Terracotta", wc_charcoal: "Charcoal", texture: "Texture intensity",
     title: "Kushwaha Family Tree", nav_tree: "Tree", nav_explore: "Explore", nav_settings: "Settings", nav_admin: "Edit",

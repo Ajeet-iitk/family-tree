@@ -54,6 +54,8 @@ FT.engine = (function () {
   const flies = [];
   const api = { onSelect: null };
   const S = () => FT.S;
+  let q = 0; const QDPR = [1.5, 1, 1, 1], QGL = [1100, 900, 700, 520], QPET = [1, .6, .35, .2];
+  function initialQ() { const pf = S().perf; if (pf === 'high') return 0; if (pf === 'low') return 2; return (window.innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) ? 1 : 0; }
   const motion = () => S().reduce ? 0.3 : 1;
 
   /* ---------- sprites ---------- */
@@ -481,11 +483,11 @@ FT.engine = (function () {
   function drawShadow(n, sh) {
     if (n.N < 1) return;
     const a = n.avgW;
-    ctx.strokeStyle = `rgba(28,14,10,${0.07 * sh})`; path(n, -18 * view.k * .6 - 6, 16 * view.k * .6 + 6); ctx.lineWidth = a * 1.7; ctx.stroke();
+    if (q < 1) { ctx.strokeStyle = `rgba(28,14,10,${0.07 * sh})`; path(n, -18 * view.k * .6 - 6, 16 * view.k * .6 + 6); ctx.lineWidth = a * 1.7; ctx.stroke(); }
     ctx.strokeStyle = `rgba(28,14,10,${0.2 * sh})`; path(n, -6, 7); ctx.lineWidth = a * 1.15; ctx.stroke();
   }
   let barkImg = null, barkPat = null, clayImg = null, clayPat = null;
-  function loadAssets() { const b = new Image(); b.onload = () => { barkImg = b; }; b.src = 'assets/tex/bark_diff.webp'; const c = new Image(); c.onload = () => { clayImg = c; }; c.src = 'assets/tex/clay_diff.webp'; }
+  function loadAssets() { const b = new Image(); b.onload = () => { barkImg = b; }; b.src = 'assets/tex/bark_diff.webp'; const c = new Image(); c.onload = () => { clayImg = c; potCache.clear(); }; c.src = 'assets/tex/clay_diff.webp'; }
   function useBark(n, sc0) {
     if (!barkImg) return null; if (!barkPat) barkPat = mainCtx.createPattern(barkImg, 'repeat'); if (!barkPat) return null;
     const ang = Math.atan2(n.py[n.N] - n.py[0], n.px[n.N] - n.px[0]) - Math.PI / 2, sc = sc0 || clamp(n.avgW / 85, 0.07, 0.8);
@@ -497,9 +499,10 @@ FT.engine = (function () {
     if (n.parent !== trunk && a > 3) { ctx.fillStyle = C.collar; ctx.beginPath(); ctx.ellipse(n.px[0], n.py[0], n.w0 * 0.62, n.w0 * 0.5, 0, 0, TAU); ctx.fill(); }
     layer(n, 1.0, 0, 0, C.edge);
     layer(n, 0.86, 0.03, -0.03, C.mid);
-    const pat = detail > 0.02 && a >= 2.5 ? useBark(n) : null;
+    const pat = detail > 0.02 && a >= 2.5 && q < 3 ? useBark(n) : null;
     if (pat) { ctx.globalAlpha = clamp(0.35 + detail * 0.65, 0, 1); layer(n, 0.86, 0.03, -0.03, pat); ctx.globalAlpha = 1; }
-    layer(n, 0.86, 0.03, -0.03, C.ov);
+    if (themeT > 0.02) layer(n, 0.86, 0.03, -0.03, C.ov);
+    if (q >= 2) return;
     if (a >= 3) layer(n, 0.38, 0.22, -0.2, C.hi);
     if (a >= 4.5) { layer(n, 0.34, -0.3, 0.28, C.under); layer(n, 0.12, 0.3, -0.28, C.spec); }
   }
@@ -532,7 +535,7 @@ FT.engine = (function () {
         const lw = clamp(n.avgW * 0.34, 1.4, 7);
         const stroke2 = (x0, y0, cx0, cy0, x1, y1, wd) => { let qx = x0, qy = y0; for (let i = 1; i <= 6; i++) { const tt = i / 6, xx = bez(x0, cx0, x1, tt), yy = bez(y0, cy0, y1, tt), ww = Math.max(0.8, wd * (1 - 0.66 * tt)); ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(xx, yy); ctx.strokeStyle = CUR.edge; ctx.lineWidth = ww + 1; ctx.stroke(); ctx.strokeStyle = CUR.mid; ctx.lineWidth = ww; ctx.stroke(); qx = xx; qy = yy; } };
         stroke2(bx, by, cxp, cyp, ex, ey, lw);
-        if (g > 0.5) { // fork
+        if (g > 0.5 && q < 2) { // fork
           const ft = w.fork, fx = bez(bx, cxp, ex, ft), fy = bez(by, cyp, ey, ft), fa = Math.cos(w.fa), fb = Math.sin(w.fa), fl = L * 0.6 * easeOut(clamp((g - 0.5) * 2, 0, 1));
           const fdx = dx * fa - dy * fb, fdy = dx * fb + dy * fa, fex = fx + fdx * fl + sw * 0.8, fey = fy + fdy * fl - fl * 0.15;
           stroke2(fx, fy, fx + fdx * fl * 0.5, fy + fdy * fl * 0.5 - 4, fex, fey, Math.max(1, lw * 0.7));
@@ -543,13 +546,14 @@ FT.engine = (function () {
       ctx.globalAlpha = themeT > 0.5 ? 0.94 : 1;
       for (const [x, y, w] of tips) {
         const sz = (SEASONS[S().season].decor === 'leaf' ? 15 : 13) * k * easeBack(clamp(pr, 0, 1));
-        for (let j = 0; j < 4; j++) { const a = w.ph + j * 1.7, r = j ? 8 * k : 0; tf(x + Math.cos(a) * r, y + Math.sin(a) * r, a + Math.sin(time * 2 + w.ph) * 0.2, 1, 1); const s2 = sz * (j ? 0.8 : 1); ctx.drawImage(sprites.decor[(w.v + j) % 4], -s2 / 2, -s2 / 2, s2, s2); }
+        for (let j = 0, nj = q >= 1 ? 2 : 3; j < nj; j++) { const a = w.ph + j * 1.7, r = j ? 8 * k : 0; tf(x + Math.cos(a) * r, y + Math.sin(a) * r, a + Math.sin(time * 2 + w.ph) * 0.2, 1, 1); const s2 = sz * (j ? 0.8 : 1); ctx.drawImage(sprites.decor[(w.v + j) % 4], -s2 / 2, -s2 / 2, s2, s2); }
       }
       resetTf(); ctx.globalAlpha = 1;
     }
     if (!n.decor.length) return;
     const sp = sprites.decor; ctx.globalAlpha = themeT > 0.5 ? 0.94 : 1;
     for (let i = 0; i < n.decor.length; i++) {
+      if (q >= 1 && (i & 1)) continue;
       const d = n.decor[i]; const appear = clamp((pr - d.t * 0.8 - 0.1) * 5, 0, 1); if (appear <= 0) continue;
       const t = Math.min(d.t, pr); let x = bez(p.sx, n.cx, n.sx, t), y = bez(p.sy, n.cy, n.sy, t);
       if (d.ox != null) { x += d.ox * k * 0.9; y += d.oy * k * 0.9; }
@@ -557,7 +561,7 @@ FT.engine = (function () {
       const fl = Math.sin(time * 2.2 + d.ph) * (0.25 + wind * 0.4);
       const s = d.size * k * easeBack(appear) * (1 + 0.06 * Math.sin(time * 3 + d.ph)); if (s < 2) continue;
       tf(x + Math.sin(time * 1.6 + d.ph) * wind * 2 * k, y, d.rot + fl, 1, 1);
-      ctx.drawImage(sp[d.v + (((d.ph * 977) | 0) % 4 === 0 ? 4 : 0)], -s / 2, -s / 2, s, s);
+      ctx.drawImage(sp[d.v + (q < 1 && ((d.ph * 977) | 0) % 4 === 0 ? 4 : 0)], -s / 2, -s / 2, s, s);
     }
     resetTf(); ctx.globalAlpha = 1;
   }
@@ -590,15 +594,9 @@ FT.engine = (function () {
     ctx.beginPath(); ctx.ellipse(0, -iy * .14, ix * .27, iy * .31, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-ix * .78, iy); ctx.bezierCurveTo(-ix * .74, iy * .38, -ix * .36, iy * .3, 0, iy * .3); ctx.bezierCurveTo(ix * .36, iy * .3, ix * .74, iy * .38, ix * .78, iy); ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function drawMedallion(n, p, cx, cy, r, r0, sel, hov, sw, m, pal, couple) {
-    ensureFg();
-    const dead = !!p.deceased, wood = p.kind === 'leaf' && !dead, rx = r * 0.84, ry = r * 1.06, dim = 1 - 0.34 * themeT, rot = sw * 0.8;
-    if (sel || chain.has(n.id)) { const g = ctx.createRadialGradient(cx, cy, r * .6, cx, cy, r * 2.2); g.addColorStop(0, sel ? 'rgba(255,215,120,.75)' : 'rgba(255,215,120,.4)'); g.addColorStop(1, 'rgba(255,215,120,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8); }
-    if (dead) { const hg = ctx.createRadialGradient(cx, cy, r * .7, cx, cy, r * 2.3), a = 0.16 + 0.06 * Math.sin(time * 2 + n.seed * 8); hg.addColorStop(0, `rgba(255,236,180,${a})`); hg.addColorStop(1, 'rgba(255,236,180,0)'); ctx.fillStyle = hg; ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8); }
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
-    const ax = n.sx - cx, ay = n.sy - cy, cr = Math.cos(-rot), sr = Math.sin(-rot), lx = ax * cr - ay * sr, ly = ax * sr + ay * cr;
-    ctx.strokeStyle = rgb(shade([130, 100, 66], dim)); ctx.lineWidth = Math.max(1, r * .05); ctx.lineCap = 'round';
-    [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(sd * rx * .5, -ry * .88); ctx.stroke(); });
+  const frameCache = new Map(), plaqueCache = new Map(), labelCache = new Map();
+  function clearSpriteCaches() { frameCache.clear(); plaqueCache.clear(); }
+  function drawFrameBody(p, r, rx, ry, dim, dead, wood) {
     const stops = dead ? ['#4a423a', '#1c1814', '#6a5e50', '#0e0c0a'] : wood ? ['#b07a48', '#6b3f1e', '#c28a52', '#3d2210'] : ['#f6e3a0', '#b58b32', '#f2d684', '#6c4f14'];
     const f1 = ctx.createLinearGradient(-rx, -ry, rx, ry), f2 = ctx.createLinearGradient(rx, ry, -rx, -ry);
     [0, .33, .62, 1].forEach((o, i) => { f1.addColorStop(o, GD(stops[i], dim)); f2.addColorStop(o, GD(stops[i], dim)); });
@@ -630,18 +628,50 @@ FT.engine = (function () {
       cherry(rx * 1.02, -ry * .36, r * .2, dim); cherry(rx * 1.28, -ry * .06, r * .19, dim);
       const sz = r * .5; ctx.save(); ctx.translate(rx * .72, -ry * .9); ctx.rotate(-.9); ctx.drawImage(FG.leaf[3], -sz / 2, -sz * .85, sz, sz * 1.6); ctx.restore();
     }
+  }
+  function frameSprite(p, r, dead, wood, dim) {
+    const img = images.get(p.id), ready = img && img.complete && img.naturalWidth ? 1 : 0, rr = Math.max(5, Math.round(r));
+    const key = [p.id, rr, dead ? 1 : 0, wood ? 1 : 0, Math.round(dim * 16), ready, p.kind].join('|'); let e = frameCache.get(key); if (e) return e;
+    if (frameCache.size > 140) frameCache.clear();
+    const S0 = Math.ceil(rr * 4.6), c = mkCanvas(Math.ceil(S0 * DPR), Math.ceil(S0 * DPR)), g = c.getContext('2d'), prev = ctx;
+    g.scale(DPR, DPR); g.translate(S0 / 2, S0 / 2); ctx = g; ensureFg();
+    drawFrameBody(p, rr, rr * 0.84, rr * 1.06, dim, dead, wood); ctx = prev;
+    e = { c, S: S0 }; frameCache.set(key, e); return e;
+  }
+  function labelInfo(name, fs, couple) {
+    const key = name + '|' + fs + '|' + couple; let L = labelCache.get(key); if (L) return L;
+    mainCtx.font = `700 ${fs}px "Cormorant Garamond", Georgia, 'Noto Sans Devanagari', serif`;
+    const lines = (function () { const prev = ctx; ctx = mainCtx; const r = wrapLabel(shortName(name || ''), couple ? 82 : 120, 3); ctx = prev; return r; })();
+    let tw = 0; lines.forEach(l => tw = Math.max(tw, mainCtx.measureText(l).width)); tw += 16;
+    const lh = fs + 1; L = { lines, tw, lh, th: lines.length * lh + 7, fs }; if (labelCache.size > 300) labelCache.clear(); labelCache.set(key, L); return L;
+  }
+  function plaqueSprite(L, dead, dim) {
+    const key = L.lines.join('~') + '|' + L.fs + '|' + (dead ? 1 : 0) + '|' + Math.round(dim * 16); let e = plaqueCache.get(key); if (e) return e;
+    if (plaqueCache.size > 200) plaqueCache.clear();
+    const W0 = Math.ceil(L.tw + 24), H0 = Math.ceil(L.th + 24), c = mkCanvas(Math.ceil(W0 * DPR), Math.ceil(H0 * DPR)), g = c.getContext('2d'), prev = ctx;
+    g.scale(DPR, DPR); ctx = g; const th = L.th, tw = L.tw, cx = W0 / 2, ly = H0 / 2;
+    ctx.font = `700 ${L.fs}px "Cormorant Garamond", Georgia, 'Noto Sans Devanagari', serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const bg = ctx.createLinearGradient(0, ly - th / 2, 0, ly + th / 2); (dead ? ['#4a423a', '#1c1814', '#2a2420'] : ['#f6e3a0', '#c9a24a', '#8a6a24']).forEach((cc, i) => bg.addColorStop(i / 2, GD(cc, dim)));
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - tw / 2, ly - th / 2, tw, th, 3); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,245,200,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(cx - tw / 2 + .5, ly - th / 2 + .5, tw - 1, th - 1, 3); ctx.stroke();
+    [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(60,40,10,.7)'; ctx.beginPath(); ctx.arc(cx + sd * (tw / 2 - 4), ly, 1.2, 0, TAU); ctx.fill(); });
+    L.lines.forEach((l, i) => { const yy = ly - th / 2 + 3.5 + L.lh * (i + 0.5) + 0.5; ctx.fillStyle = dead ? 'rgba(0,0,0,.6)' : 'rgba(255,248,210,.6)'; ctx.fillText(l, cx, yy + 1); ctx.fillStyle = dead ? '#e6c872' : 'rgba(52,34,6,.96)'; ctx.fillText(l, cx, yy); });
+    ctx = prev; e = { c, W: W0, H: H0 }; plaqueCache.set(key, e); return e;
+  }
+  function drawMedallion(n, p, cx, cy, r, r0, sel, hov, sw, m, pal, couple) {
+    ensureFg();
+    const dead = !!p.deceased, wood = p.kind === 'leaf' && !dead, rx = r * 0.84, ry = r * 1.06, dim = 1 - 0.34 * themeT, rot = sw * 0.8;
+    if (sel || chain.has(n.id)) { const g = ctx.createRadialGradient(cx, cy, r * .6, cx, cy, r * 2.2); g.addColorStop(0, sel ? 'rgba(255,215,120,.75)' : 'rgba(255,215,120,.4)'); g.addColorStop(1, 'rgba(255,215,120,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8); }
+    if (dead) { const hg = ctx.createRadialGradient(cx, cy, r * .7, cx, cy, r * 2.3), a = 0.16 + 0.06 * Math.sin(time * 2 + n.seed * 8); hg.addColorStop(0, `rgba(255,236,180,${a})`); hg.addColorStop(1, 'rgba(255,236,180,0)'); ctx.fillStyle = hg; ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8); }
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    const ax = n.sx - cx, ay = n.sy - cy, cr = Math.cos(-rot), sr = Math.sin(-rot), lx = ax * cr - ay * sr, ly0 = ax * sr + ay * cr;
+    ctx.strokeStyle = rgb(shade([130, 100, 66], dim)); ctx.lineWidth = Math.max(1, r * .05); ctx.lineCap = 'round';
+    [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(lx, ly0); ctx.lineTo(sd * rx * .5, -ry * .88); ctx.stroke(); });
+    const fsp = frameSprite(p, r, dead, wood, dim); ctx.drawImage(fsp.c, -fsp.S / 2, -fsp.S / 2, fsp.S, fsp.S);
     ctx.restore();
-    if (S().labels && m > 0.6) {   // engraved brass nameplate
-      const fs = Math.round(clamp(r0 * 0.54, 11, 15)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, 'Noto Sans Devanagari', serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const lines = wrapLabel(shortName(p.name || ''), couple ? 82 : 120, 3); let tw = 0; lines.forEach(l => tw = Math.max(tw, ctx.measureText(l).width)); tw += 16;
-      const lh = fs + 1, th = lines.length * lh + 7, ly = cy + ry + 6 + th / 2, a = clamp((m - 0.6) * 2.5, 0, 1);
-      ctx.globalAlpha = a;
-      const bg = ctx.createLinearGradient(0, ly - th / 2, 0, ly + th / 2); (dead ? ['#4a423a', '#1c1814', '#2a2420'] : ['#f6e3a0', '#c9a24a', '#8a6a24']).forEach((c, i) => bg.addColorStop(i / 2, GD(c, dim)));
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - tw / 2, ly - th / 2, tw, th, 3); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = 'rgba(255,245,200,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(cx - tw / 2 + .5, ly - th / 2 + .5, tw - 1, th - 1, 3); ctx.stroke();
-      [-1, 1].forEach(sd => { ctx.fillStyle = 'rgba(60,40,10,.7)'; ctx.beginPath(); ctx.arc(cx + sd * (tw / 2 - 4), ly, 1.2, 0, TAU); ctx.fill(); });
-      lines.forEach((l, i) => { const yy = ly - th / 2 + 3.5 + lh * (i + 0.5) + 0.5; ctx.fillStyle = dead ? 'rgba(0,0,0,.6)' : 'rgba(255,248,210,.6)'; ctx.fillText(l, cx, yy + 1); ctx.fillStyle = dead ? '#e6c872' : 'rgba(52,34,6,.96)'; ctx.fillText(l, cx, yy); });
-      ctx.globalAlpha = 1;
+    if (S().labels && m > 0.6) {
+      const fs = Math.round(clamp(r0 * 0.54, 11, 15)), L = labelInfo(p.name, fs, couple), spr = plaqueSprite(L, dead, dim), ly = cy + ry + 6 + L.th / 2;
+      ctx.globalAlpha = clamp((m - 0.6) * 2.5, 0, 1); ctx.drawImage(spr.c, cx - spr.W / 2, ly - spr.H / 2, spr.W, spr.H); ctx.globalAlpha = 1;
     }
   }
   function drawMarker(n, pal) {
@@ -660,67 +690,86 @@ FT.engine = (function () {
     const hg = ctx.createRadialGradient(n.sx - 1, n.sy - 1, .5, n.sx, n.sy, r0 * .1); hg.addColorStop(0, '#fff2c0'); hg.addColorStop(1, '#7a5a1c'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(n.sx, n.sy, Math.max(2, r0 * .09), 0, TAU); ctx.fill();
   }
 
-  /* ---------- foreground: pots & flowers ---------- */
+  /* ---------- foreground: pots & flowers (baked sprites, wind = shear) ---------- */
   const POTS = [
     { fx: .075, kind: 'tulsi', size: 1.08, col: 0, mob: 1 }, { fx: .185, kind: 'marigold', size: .74, col: 1, mob: 0 },
     { fx: .815, kind: 'rose', size: .95, col: 2, mob: 0 }, { fx: .925, kind: 'fern', size: 1.12, col: 0, mob: 1 }
   ];
   const GLAZE = [null, [[240, 236, 226], [196, 190, 176]], [[84, 124, 178], [34, 62, 112]]];
+  const potCache = new Map();
   function genPlant(P) {
     const r = rng(Math.floor(P.fx * 1000) + 3), cfg = { tulsi: [20, .8, 40, 78, 7], marigold: [11, .95, 38, 74, 4], rose: [8, .55, 72, 124, 5], fern: [15, 1.25, 62, 112, 11] }[P.kind];
     P.stems = []; for (let i = 0; i < cfg[0]; i++) { const ang = (r() * 2 - 1) * cfg[1]; P.stems.push({ ang, len: cfg[2] + r() * (cfg[3] - cfg[2]), ph: r() * TAU, ox: (r() - .5) * 0.5, lv: cfg[4], v: Math.floor(r() * 3), depth: r(), bend: Math.sign(ang || 1) * (P.kind === 'fern' ? .5 : .2) }); }
     P.stems.sort((a, b) => a.depth - b.depth);
     P.soil = []; for (let i = 0; i < 46; i++) P.soil.push([r() - .5, r() - .5, r()]);
   }
-  function drawFg() {
-    if (!S().pots) return; ensureFg(); const u = clamp(Math.min(W / 1300, H / 850), 0.62, 1.25);
-    if (clayImg && !clayPat) clayPat = fgCtx.createPattern(clayImg, 'repeat');
-    POTS.forEach(P => {
-      if (mobile && !P.mob) return; if (!P.stems) genPlant(P);
-      const s = P.size * (mobile ? .78 : 1) * u, x = W * (mobile ? (P.fx < .5 ? 0.09 : 0.91) : P.fx), baseY = floorY + floorH * 0.66;
-      const potH = 88 * s, topW = 96 * s, botW = 64 * s, rimH = 17 * s, y0 = baseY - potH, glaze = GLAZE[P.col];
-      resetTf();
-      ctx.save(); ctx.translate(x + 10 * s, baseY + 2); ctx.scale(1, 0.17); const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, topW * .85); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, topW * .85, 0, TAU); ctx.fill(); ctx.restore();
-      const body = () => { ctx.beginPath(); ctx.moveTo(x - topW * 0.48, y0 + rimH); ctx.lineTo(x + topW * 0.48, y0 + rimH); ctx.lineTo(x + botW / 2, baseY - 5); ctx.quadraticCurveTo(x + botW / 2, baseY, x + botW / 2 - 6, baseY); ctx.lineTo(x - botW / 2 + 6, baseY); ctx.quadraticCurveTo(x - botW / 2, baseY, x - botW / 2, baseY - 5); ctx.closePath(); };
-      const surface = (shapeFn, x0, x1) => {
-        shapeFn(); ctx.save(); ctx.clip();
-        if (glaze) { const gg = ctx.createLinearGradient(x0, 0, x1, 0); gg.addColorStop(0, rgb(shade(glaze[1], .6))); gg.addColorStop(.3, rgb(glaze[0])); gg.addColorStop(.7, rgb(glaze[1])); gg.addColorStop(1, rgb(shade(glaze[1], .5))); ctx.fillStyle = gg; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
-        else if (clayPat) { clayPat.setTransform(new DOMMatrix().translateSelf(x0, y0).scaleSelf(.2 * s, .2 * s)); ctx.fillStyle = clayPat; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
-        else { ctx.fillStyle = '#b8643c'; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
-        const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(20,6,0,.6)'); sh.addColorStop(.22, 'rgba(255,225,190,.08)'); sh.addColorStop(.36, 'rgba(255,240,210,.24)'); sh.addColorStop(.62, 'rgba(0,0,0,.18)'); sh.addColorStop(1, 'rgba(15,4,0,.7)'); ctx.fillStyle = sh; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8);
-        if (glaze) { const sp = ctx.createLinearGradient(x0 + (x1 - x0) * .2, 0, x0 + (x1 - x0) * .32, 0); sp.addColorStop(0, 'rgba(255,255,255,0)'); sp.addColorStop(.5, 'rgba(255,255,255,.55)'); sp.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sp; ctx.fillRect(x0 + (x1 - x0) * .2, y0 + rimH, (x1 - x0) * .12, potH * .7); }
-        ctx.restore();
-      };
-      surface(body, x - topW / 2, x + topW / 2);
-      ctx.save(); body(); ctx.clip();
-      const vg = ctx.createLinearGradient(0, y0 + rimH, 0, baseY); vg.addColorStop(0, 'rgba(0,0,0,.4)'); vg.addColorStop(.12, 'rgba(0,0,0,0)'); vg.addColorStop(.7, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = vg; ctx.fillRect(x - topW / 2, y0, topW, potH);
-      ctx.fillStyle = 'rgba(255,255,255,.07)'; [[-.3, .3], [.05, .4], [.28, .25], [-.12, .2]].forEach(([fx, fh]) => ctx.fillRect(x + fx * topW, y0 + rimH, 2.5 * s, potH * fh));
+  function paintPot(P, s) {   // origin = centre of the pot base
+    const potH = 88 * s, topW = 96 * s, botW = 64 * s, rimH = 17 * s, y0 = -potH, glaze = GLAZE[P.col], x = 0, baseY = 0;
+    ctx.save(); ctx.translate(10 * s, 2); ctx.scale(1, 0.17); const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, topW * .85); sg.addColorStop(0, 'rgba(0,0,0,.6)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, topW * .85, 0, TAU); ctx.fill(); ctx.restore();
+    const pat = clayImg ? (clayPat || (clayPat = mainCtx.createPattern(clayImg, 'repeat'))) : null;
+    const body = () => { ctx.beginPath(); ctx.moveTo(x - topW * 0.48, y0 + rimH); ctx.lineTo(x + topW * 0.48, y0 + rimH); ctx.lineTo(x + botW / 2, baseY - 5); ctx.quadraticCurveTo(x + botW / 2, baseY, x + botW / 2 - 6, baseY); ctx.lineTo(x - botW / 2 + 6, baseY); ctx.quadraticCurveTo(x - botW / 2, baseY, x - botW / 2, baseY - 5); ctx.closePath(); };
+    const surface = (shapeFn, x0, x1) => {
+      shapeFn(); ctx.save(); ctx.clip();
+      if (glaze) { const gg = ctx.createLinearGradient(x0, 0, x1, 0); gg.addColorStop(0, rgb(shade(glaze[1], .6))); gg.addColorStop(.3, rgb(glaze[0])); gg.addColorStop(.7, rgb(glaze[1])); gg.addColorStop(1, rgb(shade(glaze[1], .5))); ctx.fillStyle = gg; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
+      else if (pat) { pat.setTransform(new DOMMatrix().translateSelf(x0, y0).scaleSelf(.2 * s, .2 * s)); ctx.fillStyle = pat; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
+      else { ctx.fillStyle = '#b8643c'; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8); }
+      const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(20,6,0,.6)'); sh.addColorStop(.22, 'rgba(255,225,190,.08)'); sh.addColorStop(.36, 'rgba(255,240,210,.24)'); sh.addColorStop(.62, 'rgba(0,0,0,.18)'); sh.addColorStop(1, 'rgba(15,4,0,.7)'); ctx.fillStyle = sh; ctx.fillRect(x0, y0 - 4, x1 - x0, potH + 8);
+      if (glaze) { const sp = ctx.createLinearGradient(x0 + (x1 - x0) * .2, 0, x0 + (x1 - x0) * .32, 0); sp.addColorStop(0, 'rgba(255,255,255,0)'); sp.addColorStop(.5, 'rgba(255,255,255,.55)'); sp.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sp; ctx.fillRect(x0 + (x1 - x0) * .2, y0 + rimH, (x1 - x0) * .12, potH * .7); }
       ctx.restore();
-      surface(() => { ctx.beginPath(); ctx.roundRect(x - topW / 2, y0, topW, rimH, 5 * s); }, x - topW / 2, x + topW / 2);
-      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - topW / 2 + 4 * s, y0 + 1.5 * s, topW - 8 * s, 1.6 * s);
-      const sd = ctx.createRadialGradient(x, y0 + 3 * s, 2, x, y0 + 3 * s, topW * .46); sd.addColorStop(0, '#2a1c12'); sd.addColorStop(1, '#4a3322'); ctx.fillStyle = sd; ctx.beginPath(); ctx.ellipse(x, y0 + 4 * s, topW * 0.44, 5.5 * s, 0, 0, TAU); ctx.fill();
-      P.soil.forEach(([a, b, c]) => { ctx.fillStyle = c > .85 ? 'rgba(220,215,200,.55)' : c > .4 ? 'rgba(20,10,4,.6)' : 'rgba(110,80,56,.7)'; ctx.fillRect(x + a * topW * .8, y0 + 4 * s + b * 7 * s, 1.6 * s + c * 1.6, 1.3 * s); });
-      const by = y0 + 3 * s, wind = windNow, flowers = [];
-      P.stems.forEach(st => {
-        const L = st.len * s * 1.05, sx = x + st.ox * topW, sway = (Math.sin(time * 1.4 + st.ph) * 0.7 + 0.9) * wind * 12 * s * (st.len / 100);
-        const tx = sx + Math.sin(st.ang) * L + sway, ty = by - Math.cos(st.ang) * L * 0.92, cx = sx + Math.sin(st.ang) * L * 0.2 + st.bend * L * 0.5 + sway * 0.3, cy = by - L * 0.6;
-        const vb = Math.min(5, Math.floor(st.depth * 3) * 2 + (st.v % 2));
-        ctx.lineCap = 'round'; ctx.strokeStyle = '#1f3a1c'; ctx.lineWidth = Math.max(1.6, (P.kind === 'fern' ? 2 : 3) * s); ctx.beginPath(); ctx.moveTo(sx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
-        ctx.strokeStyle = st.depth > .5 ? '#4f7f3c' : '#3a6232'; ctx.lineWidth = Math.max(1, (P.kind === 'fern' ? 1.1 : 1.8) * s); ctx.stroke();
-        for (let j = 1; j <= st.lv; j++) {
-          const t = j / (st.lv + (P.kind === 'fern' ? 0.5 : 1)), lx = bez(sx, cx, tx, t), ly = bez(by, cy, ty, t), tgx = 2 * (1 - t) * (cx - sx) + 2 * t * (tx - cx), tgy = 2 * (1 - t) * (cy - by) + 2 * t * (ty - cy);
-          const a = Math.atan2(tgx, -tgy) + (j % 2 ? 1 : -1) * (P.kind === 'fern' ? 1.2 + .25 * t : 0.95), ls = (P.kind === 'fern' ? 20 : P.kind === 'tulsi' ? 15 : 26) * s * (1 - t * 0.35);
-          tf(lx, ly, a, P.kind === 'fern' ? .42 : 1, 1); ctx.drawImage(FG.leaf[(vb + j) % 6], -ls / 2, -ls * .62, ls, ls * 1.25);
-        }
-        resetTf();
-        if (P.kind !== 'fern') flowers.push([tx, ty, st]);
-      });
-      flowers.forEach(([fx, fy, st]) => {
-        const k = P.kind, sp = k === 'marigold' ? FG.mari[st.v % 2] : k === 'rose' ? FG.rose[st.v % 3] : FG.tulsi, fs = (k === 'marigold' ? 38 : k === 'rose' ? 40 : 19) * s;
-        tf(fx, fy, Math.sin(time * 1.4 + st.ph) * wind * 0.15 + st.ang * 0.3, 1, 1);
-        if (k === 'tulsi') ctx.drawImage(sp, -fs / 2, -fs * 1.4, fs, fs * 1.5); else ctx.drawImage(sp, -fs / 2, -fs / 2, fs, fs);
-      });
+    };
+    surface(body, x - topW / 2, x + topW / 2);
+    ctx.save(); body(); ctx.clip();
+    const vg = ctx.createLinearGradient(0, y0 + rimH, 0, baseY); vg.addColorStop(0, 'rgba(0,0,0,.4)'); vg.addColorStop(.12, 'rgba(0,0,0,0)'); vg.addColorStop(.7, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = vg; ctx.fillRect(x - topW / 2, y0, topW, potH);
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; [[-.3, .3], [.05, .4], [.28, .25], [-.12, .2]].forEach(([fx, fh]) => ctx.fillRect(x + fx * topW, y0 + rimH, 2.5 * s, potH * fh));
+    ctx.restore();
+    surface(() => { ctx.beginPath(); ctx.roundRect(x - topW / 2, y0, topW, rimH, 5 * s); }, x - topW / 2, x + topW / 2);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - topW / 2 + 4 * s, y0 + 1.5 * s, topW - 8 * s, 1.6 * s);
+    const sd = ctx.createRadialGradient(x, y0 + 3 * s, 2, x, y0 + 3 * s, topW * .46); sd.addColorStop(0, '#2a1c12'); sd.addColorStop(1, '#4a3322'); ctx.fillStyle = sd; ctx.beginPath(); ctx.ellipse(x, y0 + 4 * s, topW * 0.44, 5.5 * s, 0, 0, TAU); ctx.fill();
+    P.soil.forEach(([a, b, c]) => { ctx.fillStyle = c > .85 ? 'rgba(220,215,200,.55)' : c > .4 ? 'rgba(20,10,4,.6)' : 'rgba(110,80,56,.7)'; ctx.fillRect(x + a * topW * .8, y0 + 4 * s + b * 7 * s, 1.6 * s + c * 1.6, 1.3 * s); });
+  }
+  function paintPlant(P, s, layer) {   // static pose (no wind); wind is applied as a shear when drawn
+    const potH = 88 * s, topW = 96 * s, by = -potH + 3 * s, flowers = [], x = 0;
+    P.stems.forEach(st => {
+      if ((st.depth >= .5 ? 1 : 0) !== layer) return;
+      const L = st.len * s * 1.05, sx = x + st.ox * topW, tx = sx + Math.sin(st.ang) * L, ty = by - Math.cos(st.ang) * L * 0.92, cx = sx + Math.sin(st.ang) * L * 0.2 + st.bend * L * 0.5, cy = by - L * 0.6;
+      const vb = Math.min(5, Math.floor(st.depth * 3) * 2 + (st.v % 2));
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#1f3a1c'; ctx.lineWidth = Math.max(1.6, (P.kind === 'fern' ? 2 : 3) * s); ctx.beginPath(); ctx.moveTo(sx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
+      ctx.strokeStyle = st.depth > .5 ? '#4f7f3c' : '#3a6232'; ctx.lineWidth = Math.max(1, (P.kind === 'fern' ? 1.1 : 1.8) * s); ctx.stroke();
+      for (let j = 1; j <= st.lv; j++) {
+        const t = j / (st.lv + (P.kind === 'fern' ? 0.5 : 1)), lx = bez(sx, cx, tx, t), ly = bez(by, cy, ty, t), tgx = 2 * (1 - t) * (cx - sx) + 2 * t * (tx - cx), tgy = 2 * (1 - t) * (cy - by) + 2 * t * (ty - cy);
+        const a = Math.atan2(tgx, -tgy) + (j % 2 ? 1 : -1) * (P.kind === 'fern' ? 1.2 + .25 * t : 0.95), ls = (P.kind === 'fern' ? 20 : P.kind === 'tulsi' ? 15 : 26) * s * (1 - t * 0.35);
+        tf(lx, ly, a, P.kind === 'fern' ? .42 : 1, 1); ctx.drawImage(FG.leaf[(vb + j) % 6], -ls / 2, -ls * .62, ls, ls * 1.25);
+      }
       resetTf();
+      if (P.kind !== 'fern') flowers.push([tx, ty, st]);
+    });
+    flowers.forEach(([fx, fy, st]) => {
+      const k = P.kind, sp = k === 'marigold' ? FG.mari[st.v % 2] : k === 'rose' ? FG.rose[st.v % 3] : FG.tulsi, fs = (k === 'marigold' ? 38 : k === 'rose' ? 40 : 19) * s;
+      tf(fx, fy, st.ang * 0.3, 1, 1);
+      if (k === 'tulsi') ctx.drawImage(sp, -fs / 2, -fs * 1.4, fs, fs * 1.5); else ctx.drawImage(sp, -fs / 2, -fs / 2, fs, fs);
+    });
+    resetTf();
+  }
+  function potSprites(P, s) {
+    const key = P.fx + '|' + Math.round(s * 100) + '|' + DPR + '|' + (clayImg ? 1 : 0); let e = potCache.get(key); if (e) return e;
+    ensureFg(); if (!P.stems) genPlant(P);
+    const halfW = Math.ceil(150 * s), up = Math.ceil(330 * s), down = Math.ceil(26 * s), w = halfW * 2, h = up + down, prev = ctx, ox = offX, oy = offY;
+    const mk = paint => { const c = mkCanvas(Math.ceil(w * DPR), Math.ceil(h * DPR)); ctx = c.getContext('2d'); offX = halfW; offY = up; resetTf(); paint(); return c; };
+    e = { halfW, up, w, h, potH: 88 * s };
+    e.pot = mk(() => paintPot(P, s)); e.back = mk(() => paintPlant(P, s, 0)); e.front = mk(() => paintPlant(P, s, 1));
+    ctx = prev; offX = ox; offY = oy; resetTf(); potCache.set(key, e); return e;
+  }
+  function drawFg() {
+    if (!S().pots) return; const u = clamp(Math.min(W / 1300, H / 850), 0.62, 1.25), T = themeT, dimF = T > 0.01 && 'filter' in ctx ? `brightness(${1 - 0.5 * T}) saturate(${1 - 0.2 * T})` : 'none';
+    POTS.forEach(P => {
+      if (mobile && !P.mob) return;
+      const s = P.size * (mobile ? .78 : 1) * u, x = W * (mobile ? (P.fx < .5 ? 0.09 : 0.91) : P.fx), baseY = floorY + floorH * 0.66, e = potSprites(P, s), ox = x - e.halfW, oy = baseY - e.up, pivotY = baseY - e.potH + 3 * s;
+      ctx.filter = dimF; ctx.drawImage(e.pot, ox, oy, e.w, e.h);
+      [[e.back, 0], [e.front, 1.3]].forEach(([cv, ph]) => {
+        const sway = windNow * 0.07 + Math.sin(time * 1.4 + P.fx * 9 + ph) * (0.02 + 0.035 * windNow);
+        ctx.save(); ctx.translate(x, pivotY); ctx.transform(1, 0, -sway, 1, 0, 0); ctx.translate(-x, -pivotY); ctx.drawImage(cv, ox, oy, e.w, e.h); ctx.restore();
+      });
+      ctx.filter = 'none';
     });
   }
 
@@ -738,7 +787,7 @@ FT.engine = (function () {
     petals.push(p);
   }
   function updatePetals(dt) {
-    const target = Math.round(S().petals * (S().reduce ? 0.3 : 1)), fall = S().fall / 50;
+    const target = Math.round(S().petals * (S().reduce ? 0.3 : 1) * QPET[q]), fall = S().fall / 50;
     let spawn = 0; while (ambCount < target && spawn < 2) { spawnPetal(false); spawn++; }
     const wf = windNow * 55;
     for (let i = petals.length - 1; i >= 0; i--) {
@@ -777,13 +826,23 @@ FT.engine = (function () {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* ---------- adaptive quality ---------- */
+  let slowT = 0, fcount = 0, ema = 16;
+  function setQ(n) { n = clamp(n, 0, 3); if (n === q) return; q = n; slowT = 0; fcount = 0; ema = 16; resize(); api.onQuality && api.onQuality(q); }
+  function governor(raw, dt) {
+    if (S().perf !== 'auto' || q >= 3) return;
+    if (++fcount < 90) return;
+    ema += (raw * 1000 - ema) * 0.06;
+    if (ema > 30) { slowT += dt; if (slowT > 2) setQ(q + 1); } else slowT = Math.max(0, slowT - dt * 2);
+  }
   /* ---------- frame ---------- */
   let CUR = null, frameN = 0, fgN = 0;
   function frame(ts) {
     requestAnimationFrame(frame);
     if (!W || !trunk) return;
-    const t = ts / 1000; let dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
+    const t = ts / 1000, raw = Math.min(0.1, t - lastT || 0.016); let dt = Math.min(0.05, raw); lastT = t;
     if (document.hidden) return;
+    governor(raw, dt);
     const s = S(), GL = FT.wallgl.ok; time += dt; clock += dt * s.growth * (s.reduce ? 2 : 1);
     const want = s.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0) : (s.theme === 'night' ? 1 : 0);
     if (Math.abs(themeT - want) > 0.001) { themeT += clamp(want - themeT, -dt / 1.4, dt / 1.4); wallDirty = true; document.documentElement.dataset.theme = want ? 'night' : 'day'; }
@@ -798,10 +857,10 @@ FT.engine = (function () {
     const T = themeT, pal = { ink: mixc(BARK.day.ink, BARK.night.ink, T), pill: mixc(BARK.day.pill, BARK.night.pill, T) };
     const bc = k => mixc(BARK.day[k], BARK.night[k], T);
     CUR = { edge: rgb(bc('edge')), mid: rgb(bc('mid')), hi: rgb(bc('hi'), 0.3), spec: rgb(bc('spec'), 0.35), under: rgb(bc('edge'), 0.45), grain: rgb(bc('edge'), 0.3), lent: rgb(bc('lent'), 0.5), collar: rgb(bc('edge'), 0.38), ov: `rgba(6,8,30,${(0.5 * T).toFixed(3)})` };
-    const dp = s.reduce ? 0 : s.parallax / 50, shP = s.shadow / 50, detail = s.bark / 50;
+    const dp = (s.reduce || q >= 2) ? 0 : s.parallax / 50, shP = s.shadow / 50, detail = s.bark / 50;
 
     ctx = mainCtx; offX = 0; offY = 0; resetTf(); ctx.clearRect(0, 0, W, H);
-    if (GL && (frameN++ & 1) === 0) {
+    if (GL && (frameN++ % (q >= 2 ? 3 : 2)) === 0) {
       const sk = mobile ? 0.78 : 1.05, gk = s.lampGlow / 100, lp = lampPos(), fl = i => lampLevel * gk * (0.92 + 0.05 * Math.sin(time * 6.1 + i * 2) + 0.03 * Math.sin(time * 14.3 + i));
       FT.wallgl.render({ W, H, floorY, time, night: T, s, par: [par.x * 7 * dp, par.y * 5 * dp], lampScale: (0.5 + gk) * sk,
         lamps: [{ x: lp[0].x + 62 * sk, y: lp[0].y - 8 * sk, i: fl(0) }, { x: lp[1].x - 62 * sk, y: lp[1].y - 8 * sk, i: fl(1) }] });
@@ -809,28 +868,21 @@ FT.engine = (function () {
     offX = -par.x * 7 * dp; offY = -par.y * 5 * dp; resetTf(); if (GL) drawSkirting(); drawLamps();
     offX = -par.x * 13 * dp; offY = -par.y * 8 * dp; treeOff = { x: offX, y: offY }; resetTf();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (shP > 0) nodes.forEach(n => drawShadow(n, shP));
+    if (shP > 0 && q < 3) nodes.forEach(n => drawShadow(n, shP));
     drawRoots(CUR, shP);
     nodes.forEach(n => drawBark(n, CUR, detail));
     if (chain.size) {
-      ctx.save(); ctx.shadowColor = 'rgba(255,205,110,.8)'; ctx.shadowBlur = 12; const pulse = 0.32 + 0.14 * Math.sin(time * 3);
+      ctx.save(); ctx.shadowColor = 'rgba(255,205,110,.8)'; ctx.shadowBlur = q >= 1 ? 0 : 12; const pulse = 0.32 + 0.14 * Math.sin(time * 3);
       chain.forEach(id => { const n = byId.get(id); if (!n || n.N < 1) return; path(n, 0, 0); ctx.strokeStyle = `rgba(255,222,140,${pulse})`; ctx.lineWidth = Math.max(1.5, n.avgW * 0.12); ctx.stroke(); });
       ctx.restore();
     }
     nodes.forEach(drawDecor);
     nodes.forEach(n => drawMarker(n, pal));
-    if (s.pots) {
-      offX = -par.x * 28 * dp; offY = -par.y * 15 * dp;
-      if (fgCanvas.width !== canvas.width || fgCanvas.height !== canvas.height) { fgCanvas.width = canvas.width; fgCanvas.height = canvas.height; }
-      if ((fgN++ & 1) === 0) { ctx = fgCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fgCanvas.width, fgCanvas.height); resetTf(); drawFg(); }
-      ctx = mainCtx; offX = 0; offY = 0; resetTf();
-      if (T > 0.01 && 'filter' in ctx) ctx.filter = `brightness(${1 - 0.5 * T}) saturate(${1 - 0.2 * T})`;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fgCanvas, 0, 0); ctx.filter = 'none'; resetTf();
-    }
+    if (s.pots && q < 3) { offX = -par.x * 28 * dp; offY = -par.y * 15 * dp; resetTf(); drawFg(); }
     offX = 0; offY = 0; resetTf();
     drawLampGlow();
     offX = -par.x * 18 * dp; offY = -par.y * 10 * dp; resetTf();
-    updatePetals(dt); drawPetals(); offX = 0; offY = 0; resetTf(); drawFlies(dt);
+    updatePetals(dt); drawPetals(); offX = 0; offY = 0; resetTf(); if (q < 2) drawFlies(dt);
   }
 
   /* ---------- interaction ---------- */
@@ -902,15 +954,15 @@ FT.engine = (function () {
   }
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; mobile = W < 760;
+    DPR = Math.min(window.devicePixelRatio || 1, QDPR[q]); clearSpriteCaches(); W = window.innerWidth; H = window.innerHeight; mobile = W < 760;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    fgCanvas.width = canvas.width; fgCanvas.height = canvas.height; pat.key = '';
-    FT.wallgl.resize(W, H, DPR); computeFit(); lampLevel = lampTarget(); if (!FT.wallgl.ok) renderWall();
+    pat.key = ''; potCache.clear();
+    FT.wallgl.resize(W, H, DPR, QGL[q]); computeFit(); lampLevel = lampTarget(); if (!FT.wallgl.ok) renderWall();
   }
   window.addEventListener('resize', resize);
 
   Object.assign(api, {
-    start() { FT.wallgl.init(); loadAssets(); resize(); ensureSprites(); setTimeout(() => { ensureFg(); lampSprite(lampLevel, S().lampColor); }, 300); canvas.style.cursor = 'grab'; requestAnimationFrame(frame); },
+    start() { q = initialQ(); FT.wallgl.init(); loadAssets(); resize(); ensureSprites(); setTimeout(() => { ensureFg(); lampSprite(lampLevel, S().lampColor); }, 300); canvas.style.cursor = 'grab'; requestAnimationFrame(frame); },
     setPeople(p) { ensureSprites(); setPeople(p); },
     select, focus, resetView, burst, shake, gust: doGust,
     zoomBy(f) { zoomAt(W / 2, H / 2, f); },
@@ -918,7 +970,9 @@ FT.engine = (function () {
     refreshDecor() { sprites.season = null; ensureSprites(); nodes.forEach(genDecor); },
     refreshWall() { pat.key = ''; wallDirty = true; },
     randomId() { const v = nodes.filter(n => n.prog >= 1); const n = v[Math.floor(Math.random() * v.length)]; return n ? n.p.id : null; },
-    selectedId() { return selectedId; }
+    selectedId() { return selectedId; },
+    setPerf() { q = initialQ(); slowT = 0; fcount = 0; ema = 16; resize(); },
+    quality() { return q; }
   });
   return api;
 })();
